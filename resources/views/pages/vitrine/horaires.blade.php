@@ -1,15 +1,101 @@
 @extends('layouts.app')
 
 @section('title', 'Horaires & jours de garde · Pharmacie du Plateau')
-@section('description', 'Consultez le planning hebdomadaire, les gardes et les fermetures exceptionnelles dès qu’ils auront été validés.')
+@section('description', 'Horaires d’ouverture de la Pharmacie du Plateau à Parakou et calendrier des semaines de garde.')
+
+@php
+    $jours = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
+    $heure = function ($t) {
+        $c = \Carbon\Carbon::parse($t);
+        return $c->minute ? $c->format('G \h i') : $c->format('G \h');
+    };
+    $date = fn ($d) => \Carbon\Carbon::parse($d)->locale('fr')->translatedFormat('j F Y');
+@endphp
 
 @section('content')
-@verbatim
-<main id="main-content" data-page="horaires"><section class="page-hero"><div class="container"><div class="breadcrumbs"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Informations pratiques</span></div><span class="eyebrow reveal">Informations pratiques</span><h1 class="display-title page-title" data-split-title>Horaires & jours de garde</h1><p class="lead reveal">Consultez le planning hebdomadaire, les gardes et les fermetures exceptionnelles dès qu’ils auront été validés.</p></div></section><section class="section"><div class="container"><div class="notice notice-warning"><span class="notice-icon" aria-hidden="true">!</span><p><strong>Planning à confirmer.</strong> N’organisez pas votre déplacement uniquement à partir de cette page. Le statut ne garantit ni la présence du personnel ni la disponibilité d’un produit.</p></div>
-        <div class="section-heading" style="margin-top:42px"><div><span class="eyebrow">Semaine type</span><h2>Horaires d’ouverture</h2><p>Jours et plages horaires à communiquer par la pharmacie.</p></div><span class="badge">Mise à jour : <span data-last-updated>[à confirmer]</span></span></div>
-        <div class="data-table-wrap"><table class="data-table" data-weekly-schedule><caption class="visually-hidden">Planning hebdomadaire de la pharmacie</caption><thead><tr><th scope="col">Jour</th><th scope="col">Matin</th><th scope="col">Après-midi</th><th scope="col">Statut</th></tr></thead><tbody><tr data-weekday="lundi"><th scope="row">Lundi</th><td>[à confirmer]</td><td>[à confirmer]</td><td><span class="badge">Planning à confirmer</span></td></tr><tr data-weekday="mardi"><th scope="row">Mardi</th><td>[à confirmer]</td><td>[à confirmer]</td><td><span class="badge">Planning à confirmer</span></td></tr><tr data-weekday="mercredi"><th scope="row">Mercredi</th><td>[à confirmer]</td><td>[à confirmer]</td><td><span class="badge">Planning à confirmer</span></td></tr><tr data-weekday="jeudi"><th scope="row">Jeudi</th><td>[à confirmer]</td><td>[à confirmer]</td><td><span class="badge">Planning à confirmer</span></td></tr><tr data-weekday="vendredi"><th scope="row">Vendredi</th><td>[à confirmer]</td><td>[à confirmer]</td><td><span class="badge">Planning à confirmer</span></td></tr><tr data-weekday="samedi"><th scope="row">Samedi</th><td>[à confirmer]</td><td>[à confirmer]</td><td><span class="badge">Planning à confirmer</span></td></tr><tr data-weekday="dimanche"><th scope="row">Dimanche</th><td>[à confirmer]</td><td>[à confirmer]</td><td><span class="badge">Planning à confirmer</span></td></tr></tbody></table></div>
-        <div class="card-grid two" style="margin-top:22px"><article class="surface-card"><span class="eyebrow">Prochaine garde</span><h3 data-next-duty>[à confirmer]</h3><div><p>Calendrier des gardes à venir :</p><ul data-duty-calendar><li>[à confirmer]</li></ul><p>À confirmer auprès de la pharmacie et de la source officielle compétente.</p></div></article><article class="surface-card" data-closure-summary><span class="eyebrow">Fermeture exceptionnelle</span><h3>Information à confirmer</h3><p>Aucune donnée de fermeture exceptionnelle n’est encore renseignée. Vérifiez directement avant votre déplacement.</p></article></div>
-        <p class="small muted" style="margin-top:20px">Dernière mise à jour du planning : <span data-last-updated>[à confirmer]</span>.</p>
-        <div class="notice notice-warning" style="margin-top:18px"><span class="notice-icon" aria-hidden="true">i</span><p>Le statut affiché indique uniquement une règle de planning configurée. Il ne garantit ni la présence du personnel ni la disponibilité d’un produit.</p></div></div></section></main>
-@endverbatim
+<main id="main-content" data-page="horaires">
+  <section class="page-hero" style="--page-hero-image: url('/assets/images/pharmacie/facade-enseigne.jpg')">
+    <div class="container">
+      <span class="eyebrow reveal">Informations pratiques</span>
+      <h1 class="display-title page-title" data-split-title>Horaires & jours de garde</h1>
+      <p class="lead reveal">Ouverts du lundi au samedi, et 24 h sur 24 pendant la semaine de garde.</p>
+    </div>
+  </section>
+  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Informations pratiques</span></div></nav>
+  <section class="section">
+    <div class="container">
+      <div class="section-heading" style="margin-top:42px">
+        <div>
+          <span class="eyebrow">Semaine type</span>
+          <h2>Horaires d’ouverture</h2>
+          <p>Hors semaine de garde.</p>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <caption class="visually-hidden">Horaires d’ouverture de la pharmacie</caption>
+          <thead>
+            <tr>
+              <th scope="col">Jour</th>
+              <th scope="col">Horaires</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse ($horaires as $h)
+              <tr>
+                <th scope="row">{{ $jours[$h->jour] ?? '' }}</th>
+                <td>
+                  @if ($h->ouvert && $h->ouverture && $h->fermeture)
+                    {{ $heure($h->ouverture) }} – {{ $heure($h->fermeture) }}
+                  @else
+                    Fermé
+                  @endif
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="2">Les horaires seront bientôt affichés. Appelez le 01 95 13 25 30.</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-grid two" style="margin-top:22px">
+        <article class="surface-card">
+          @if ($enCours)
+            <span class="eyebrow">Garde en cours</span>
+            <h3>Du {{ $date($enCours->debut) }} au {{ $date($enCours->fin) }}</h3>
+            <p>La pharmacie est ouverte 24 h sur 24, 7 jours sur 7.</p>
+          @elseif ($prochaine)
+            <span class="eyebrow">Prochaine garde</span>
+            <h3>Du {{ $date($prochaine->debut) }} au {{ $date($prochaine->fin) }}</h3>
+            <p>La pharmacie sera ouverte 24 h sur 24, 7 jours sur 7.</p>
+          @else
+            <span class="eyebrow">Prochaine garde</span>
+            <h3>Date à venir</h3>
+            <p>Le prochain calendrier de garde sera bientôt publié. Appelez le 01 95 13 25 30 pour vous renseigner.</p>
+          @endif
+        </article>
+        <article class="surface-card">
+          <span class="eyebrow">Calendrier des gardes</span>
+          @if ($gardes->isNotEmpty())
+            <ul>
+              @foreach ($gardes as $g)
+                <li>Du {{ $date($g->debut) }} au {{ $date($g->fin) }}</li>
+              @endforeach
+            </ul>
+          @else
+            <p>Aucune garde n’est programmée pour le moment.</p>
+          @endif
+        </article>
+      </div>
+
+      <div class="notice notice-warning" style="margin-top:18px">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <p>Le calendrier des gardes est fourni par l’Ordre des pharmaciens. En cas de doute avant de vous déplacer, appelez le 01 95 13 25 30. En cas d’urgence médicale, appelez les services d’urgence ou rendez-vous au centre de santé le plus proche.</p>
+      </div>
+    </div>
+  </section>
+</main>
 @endsection

@@ -331,14 +331,15 @@
   }
 
   function setupTheme() {
-    const saved = localStorage.getItem("plateau-theme");
+    const storageKey = document.documentElement.dataset.area === "admin" ? "plateau-theme-admin" : "plateau-theme";
+const saved = localStorage.getItem(storageKey);
     if (saved === "dark" || saved === "light") document.documentElement.dataset.theme = saved;
     document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
       button.setAttribute("aria-pressed", document.documentElement.dataset.theme === "dark" ? "true" : "false");
       button.addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = next;
-        localStorage.setItem("plateau-theme", next);
+       localStorage.setItem(storageKey, next);
         button.setAttribute("aria-pressed", String(next === "dark"));
       });
     });

@@ -1,10 +1,43 @@
 @extends('layouts.app')
 
 @section('title', 'Le miel de la pharmacie · Pharmacie du Plateau')
-@section('description', 'Une présentation du miel en tant que produit alimentaire. Formats, prix et modalités restent à confirmer.')
+@section('description', 'Miel et cire d’abeille de la Pharmacie du Plateau : formats, prix, retrait et paiement.')
 
 @section('content')
-@verbatim
-<main id="main-content" data-page="miel"><section class="page-hero"><div class="container"><div class="breadcrumbs"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Produit alimentaire</span></div><span class="eyebrow reveal">Produit alimentaire</span><h1 class="display-title page-title" data-split-title>Le miel de la pharmacie</h1><p class="lead reveal">Une présentation du miel en tant que produit alimentaire. Formats, prix et modalités restent à confirmer.</p></div></section><section class="section"><div class="container"><div class="product-layout"><div class="photo-placeholder reveal" role="img" aria-label="Emplacement réservé à une photographie réelle du miel validée par la pharmacie"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><strong>Photo réelle du produit à fournir</strong><span>Ne pas remplacer par une image d’emballage fictive.</span></div></div><div class="content-copy"><span class="chip">Produit alimentaire · pas un médicament</span><h2>Le miel de la pharmacie</h2><p>Présentation et description du produit à valider par la pharmacie. Aucun bénéfice thérapeutique n’est revendiqué sur cette page.</p><p><strong>Formats :</strong> <span data-honey-field="formats">[à confirmer]</span></p><p><strong>Prix :</strong> <span data-honey-field="prices">[à confirmer]</span></p><p><strong>Retrait et paiement :</strong> <span data-honey-field="pickupAndPayment">[à confirmer]</span></p><div class="notice notice-warning"><span class="notice-icon" aria-hidden="true">i</span><p>La commande éventuelle est une demande de retrait de miel, sans paiement en ligne et sans livraison. Les modalités restent à confirmer.</p></div><div class="button-row" style="margin-top:20px"><a class="button" href="connexion.html?return=miel.html" data-transition>Connectez-vous pour demander le miel</a><a class="button button-secondary" href="contact.html" data-transition>Poser une question</a></div><p class="small muted" style="margin-top:12px">Le formulaire de démonstration ne transmet ni ne réserve une commande.</p></div></div></div></section></main>
-@endverbatim
+<main id="main-content" data-page="miel">
+  <section class="page-hero" style="--page-hero-image: url('/assets/images/miel/cire-miel-deux-formats.jpg')">
+    <div class="container">
+      <span class="eyebrow reveal">Produit alimentaire</span>
+      <h1 class="display-title page-title" data-split-title>Le miel de la pharmacie</h1>
+      <p class="lead reveal">Un produit de saison, à retirer à la pharmacie ou à se faire livrer.</p>
+    </div>
+  </section>
+  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Produit alimentaire</span></div></nav>
+  <section class="section">
+    <div class="container">
+      <div class="product-layout">
+        <img class="reveal" src="/assets/images/miel/cire-miel-deux-formats.jpg" alt="Cire d’abeille et miel de la pharmacie, proposés en deux formats" loading="lazy" style="width:100%;height:auto;border-radius:18px">
+        <div class="content-copy">
+          <span class="chip">Produit alimentaire · pas un médicament</span>
+          <h2>Le miel de la pharmacie</h2>
+          <p><strong>Formats et prix :</strong></p>
+          <ul>
+            <li>Miel, 1 litre : 3 500 F</li>
+            <li>Miel, demi-litre : 1 750 F</li>
+            <li>Cire d’abeille et miel, 400 g : 1 000 F</li>
+            <li>Cire d’abeille et miel, 850 g : 2 000 F</li>
+          </ul>
+          <p><strong>Disponibilité :</strong> le miel est vendu par saison. En fin de saison, vous pouvez le précommander auprès de la pharmacie.</p>
+          <p><strong>Retrait et livraison :</strong> retrait à la pharmacie. Une livraison est possible : renseignez-vous auprès de la pharmacie sur les zones desservies et les frais.</p>
+          <p><strong>Paiement :</strong> espèces, MTN, Moov ou Celtiis. </p>
+          <div class="button-row" style="margin-top:20px">
+            <a class="button" href="tel:+2290195132530">Appeler le 01 95 13 25 30</a>
+            <a class="button button-secondary" href="contact.html" data-transition>Nous trouver</a>
+          </div>
+          <p class="small muted" style="margin-top:12px">La commande en ligne n’est pas encore disponible : appelez la pharmacie ou passez au comptoir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 @endsection

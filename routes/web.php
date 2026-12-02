@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HoraireGardeController;
+use App\Http\Controllers\AuthController;
 
-/* Les URL historiques en .html sont conservées pour les liens du prototype. */
+/* Les URL historiques en  sont conservées pour les liens du prototype. */
 $pages = [
     'index' => 'pages.vitrine.index',
     'presentation' => 'pages.vitrine.presentation',
@@ -36,13 +38,36 @@ $pages = [
 ];
 
 Route::view('/', 'pages.vitrine.index')->name('home');
-Route::redirect('/index.html', '/');
+Route::redirect('/index', '/');
 
-Route::get('/404.html', function () {
+Route::get('/404', function () {
     return response()->view('pages.erreur.404', [], 404);
 });
 
-Route::get('/{page}.html', function (string $page) use ($pages) {
+Route::get('/admin-planning', [HoraireGardeController::class, 'index']);
+Route::post('/admin-planning/gardes', [HoraireGardeController::class, 'storeGarde'])->name('gardes.store');
+Route::post('/admin-planning/gardes/generer', [HoraireGardeController::class, 'genererGardes'])->name('gardes.generer');
+Route::put('/admin-planning/gardes/{garde}', [HoraireGardeController::class, 'updateGarde'])->name('gardes.update');
+Route::delete('/admin-planning/gardes/{garde}', [HoraireGardeController::class, 'destroyGarde'])->name('gardes.destroy');
+Route::get('/horaires', [HoraireGardeController::class, 'publique']);
+
+// Connexion et inscription des clients
+Route::view('/connexion', 'pages.client.connexion')->middleware('guest')->name('login');
+Route::view('/inscription', 'pages.client.inscription')->middleware('guest');
+Route::post('/connexion', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1'])->name('login.store');
+Route::post('/inscription', [AuthController::class, 'register'])->middleware('guest')->name('register.store');
+Route::post('/deconnexion', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Pages réservées aux clients connectés
+Route::middleware('auth')->group(function () {
+    Route::view('/espace-client', 'pages.client.espace-client');
+    Route::view('/profil', 'pages.client.profil');
+    Route::view('/mes-commandes', 'pages.client.mes-commandes');
+    Route::view('/mes-demandes', 'pages.client.mes-demandes');
+    Route::view('/messagerie', 'pages.client.messagerie');
+});
+
+Route::get('/{page}', function (string $page) use ($pages) {
     abort_unless(isset($pages[$page]), 404);
     return view($pages[$page]);
 })->where('page', '[a-z0-9-]+');

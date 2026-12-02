@@ -1,10 +1,53 @@
 @extends('layouts.app')
 
 @section('title', 'Mes commandes · Pharmacie du Plateau')
-@section('description', 'Historique et états prévus pour les demandes de miel uniquement. Aucun médicament ne peut être commandé en ligne.')
+@section('description', 'Commande de miel : retrait, paiement et suivi. Aucun médicament ne peut être commandé en ligne.')
 
 @section('content')
-@verbatim
-<main id="main-content" data-page="mes-commandes"><section class="page-hero"><div class="container"><div class="breadcrumbs"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Espace client</span></div><span class="eyebrow reveal">Espace client</span><h1 class="display-title page-title" data-split-title>Mes commandes</h1><p class="lead reveal">Historique et états prévus pour les demandes de miel uniquement. Aucun médicament ne peut être commandé en ligne.</p></div></section><section class="section"><div class="container"><div class="notice notice-warning"><span class="notice-icon" aria-hidden="true">i</span><p>Prototype statique : aucune commande réelle n’est enregistrée. Aucun paiement en ligne, aucune livraison et aucune vente de médicament à distance.</p></div><div class="table-toolbar"><div><h2 style="font-size:1.8rem;margin-bottom:4px">Historique de démonstration</h2><p class="small muted">Le miel est présenté comme produit alimentaire. Retrait et paiement : [à confirmer].</p></div><a class="button button-small" href="miel.html" data-transition>Voir le miel alimentaire</a></div><div class="data-table-wrap"><table class="data-table"><caption class="visually-hidden">Historique démonstratif des demandes de commande de miel</caption><thead><tr><th scope="col">Référence démo</th><th scope="col">Article</th><th scope="col">Date</th><th scope="col">État</th></tr></thead><tbody><tr><td colspan="4"><div class="empty-state">Aucune commande réelle chargée. Les états ne sont que des exemples d’interface.</div></td></tr></tbody></table></div><div class="timeline"><div class="timeline-item is-current"><span class="timeline-marker" aria-hidden="true"></span><div><strong>Enregistrée en démo</strong><p>Une vraie notification interne au personnel nécessiterait un backend.</p></div></div><div class="timeline-item"><span class="timeline-marker" aria-hidden="true"></span><div><strong>Modalités de retrait à confirmer</strong><p>Aucun paiement en ligne et aucune livraison.</p></div></div></div></div></section></main>
-@endverbatim
+<main id="main-content" data-page="mes-commandes">
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="index.html" data-transition>Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a href="espace-client.html" data-transition>Espace client</a>
+        <span aria-hidden="true">/</span>
+        <span>Mes commandes</span>
+      </div>
+      <span class="eyebrow reveal">Espace client</span>
+      <h1 class="display-title page-title" data-split-title>Mes commandes</h1>
+      <p class="lead reveal">Vos commandes de miel apparaîtront ici. Aucun médicament ne peut être commandé en ligne.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="narrow content-copy">
+      <h2>Commander du miel</h2>
+      <p>Le miel est un produit de saison. Pour commander ou précommander en fin de saison, appelez le 01 95 13 25 30 ou passez à la pharmacie. Le retrait se fait à la pharmacie ; pour une livraison, renseignez-vous auprès de la pharmacie sur les zones et les frais.</p>
+      <p><a class="button button-small" href="miel.html" data-transition>Voir le miel</a></p>
+
+      <h2>Modes de paiement</h2>
+      <p>Espèces, MTN, Moov et Celtiis. Le chèque est accepté pour les cliniques.</p>
+
+      <h2>Les étapes d’une commande</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="timeline-marker" aria-hidden="true"></span>
+          <div><strong>Reçue</strong></div>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-marker" aria-hidden="true"></span>
+          <div><strong>En cours de traitement</strong></div>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-marker" aria-hidden="true"></span>
+          <div><strong>Validée</strong></div>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-marker" aria-hidden="true"></span>
+          <div><strong>Disponible au retrait</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 @endsection

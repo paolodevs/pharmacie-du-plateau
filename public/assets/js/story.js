@@ -3,10 +3,40 @@
   document.addEventListener("DOMContentLoaded", () => {
     const motion = window.PlateauMotion;
     const track = document.querySelector("[data-story-track]");
-    if (!track || !motion || motion.reducedMotion.matches || window.innerWidth < 820) return;
+    if (!track) return;
     const panels = [...track.querySelectorAll("[data-story-panel]")];
     if (!panels.length) return;
+    const progress = track.querySelector(".story-progress");
+    const steps = progress ? [...progress.querySelectorAll("i")] : [];
+    let progressFrame = 0;
     let lastActiveIndex = -1;
+
+    function updateProgress() {
+      progressFrame = 0;
+      if (!progress) return;
+      const rect = track.getBoundingClientRect();
+      const range = Math.max(1, track.offsetHeight - window.innerHeight);
+      const amount = Math.max(0, Math.min(1, -rect.top / range));
+      const position = amount * panels.length;
+      const activeIndex = Math.min(panels.length - 1, Math.floor(position));
+
+      progress.style.setProperty("--story-progress", String(amount));
+      progress.setAttribute("aria-valuenow", String(Math.round(amount * 100)));
+      steps.forEach((step, index) => {
+        step.classList.toggle("is-complete", index < activeIndex);
+        step.classList.toggle("is-current", index === activeIndex);
+      });
+    }
+
+    function scheduleProgress() {
+      if (!progressFrame) progressFrame = window.requestAnimationFrame(updateProgress);
+    }
+
+    window.addEventListener("scroll", scheduleProgress, { passive: true });
+    window.addEventListener("resize", scheduleProgress, { passive: true });
+    updateProgress();
+
+    if (!motion || motion.reducedMotion.matches || window.innerWidth < 820) return;
 
     function updateStory() {
       const rect = track.getBoundingClientRect();

@@ -29,4 +29,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public const ROLES = ['admin', 'employe', 'client'];
+
+public function isAdmin(): bool
+{
+    return $this->role === 'admin';
+}
 }

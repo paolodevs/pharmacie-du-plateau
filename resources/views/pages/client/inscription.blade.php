@@ -1,10 +1,34 @@
 @extends('layouts.app')
 
-@section('title', 'Créer un compte client · Pharmacie du Plateau')
-@section('description', 'Formulaire de démonstration avec les champs prévus. Aucun compte ne sera créé.')
+@section('title', 'Créer un compte · Pharmacie du Plateau')
+@section('description', 'Créez votre compte client de la Pharmacie du Plateau.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
-@verbatim
-<main id="main-content" data-page="inscription"><section class="page-hero"><div class="container"><div class="breadcrumbs"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Espace client</span></div><span class="eyebrow reveal">Espace client</span><h1 class="display-title page-title" data-split-title>Créer un compte client</h1><p class="lead reveal">Formulaire de démonstration avec les champs prévus. Aucun compte ne sera créé.</p></div></section><section class="section"><div class="narrow"><div class="notice notice-warning" style="margin-bottom:22px"><span class="notice-icon" aria-hidden="true">i</span><p>Prototype seulement : aucune inscription n’est enregistrée. Ne saisissez pas de mot de passe réel.</p></div><form class="form-panel" data-demo-form><div class="field-grid"><div class="field"><label for="signup-first">Prénom</label><input id="signup-first" name="firstName" autocomplete="given-name" required></div><div class="field"><label for="signup-last">Nom</label><input id="signup-last" name="lastName" autocomplete="family-name" required></div></div><div class="field"><label for="signup-phone">Téléphone</label><input id="signup-phone" name="phone" type="tel" autocomplete="tel" required><span class="field-hint">Format à confirmer pour le Bénin.</span></div><div class="field"><label for="signup-email">E-mail <span class="muted">(facultatif)</span></label><input id="signup-email" name="email" type="email" autocomplete="email"></div><div class="field"><label for="signup-password">Mot de passe</label><input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required><span class="field-hint">Ne saisissez pas de mot de passe réel dans cette démo.</span></div><div class="checkbox-row"><input id="signup-privacy" type="checkbox" required><label for="signup-privacy">J’ai compris qu’aucune donnée n’est enregistrée dans cette démonstration.</label></div><button class="button" type="submit">Vérifier le formulaire</button><p class="form-status" data-form-status role="status"></p><p class="small muted" style="margin-top:12px">Déjà inscrit·e ? <a href="connexion.html" data-transition>Connexion</a></p></form></div></section></main>
-@endverbatim
+<main id="main-content" data-page="inscription">
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumbs"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Créer un compte</span></div>
+      <span class="eyebrow reveal">Espace client</span>
+      <h1 class="display-title page-title" data-split-title>Créer un compte</h1>
+      <p class="lead reveal">Un compte vous permettra de suivre vos commandes et vos demandes.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="narrow">
+      @if ($errors->any())
+        <div class="notice notice-danger" style="margin-bottom:20px" role="alert"><span class="notice-icon">!</span><p>@foreach ($errors->all() as $erreur){{ $erreur }}@if (! $loop->last)<br>@endif @endforeach</p></div>
+      @endif
+      <form class="form-panel" method="POST" action="{{ route('register.store') }}">
+        @csrf
+        <div class="field"><label for="reg-name">Nom et prénom</label><input id="reg-name" name="name" value="{{ old('name') }}" autocomplete="name" required></div>
+        <div class="field"><label for="reg-email">Adresse e-mail</label><input id="reg-email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required></div>
+        <div class="field"><label for="reg-password">Mot de passe (8 caractères au minimum)</label><input id="reg-password" name="password" type="password" autocomplete="new-password" required></div>
+        <div class="field"><label for="reg-password-confirm">Confirmez le mot de passe</label><input id="reg-password-confirm" name="password_confirmation" type="password" autocomplete="new-password" required></div>
+        <button class="button" type="submit">Créer mon compte</button>
+        <p class="small muted" style="margin-top:15px">Vous avez déjà un compte ? <a href="connexion.html" data-transition>Se connecter</a></p>
+      </form>
+    </div>
+  </section>
+</main>
 @endsection
