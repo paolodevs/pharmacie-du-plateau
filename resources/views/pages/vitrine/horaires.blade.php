@@ -21,7 +21,7 @@
       <p class="lead reveal">Ouverts du lundi au samedi, et 24 h sur 24 pendant la semaine de garde.</p>
     </div>
   </section>
-  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Informations pratiques</span></div></nav>
+  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Informations pratiques</span></div></nav>
   <section class="section">
     <div class="container">
       <div class="section-heading" style="margin-top:42px">

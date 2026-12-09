@@ -30,7 +30,24 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => 'client',
+            'actif' => true,
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => 'admin']);
+    }
+
+    public function employe(): static
+    {
+        return $this->state(fn () => ['role' => 'employe']);
+    }
+
+    public function inactif(): static
+    {
+        return $this->state(fn () => ['actif' => false]);
     }
 
     /**

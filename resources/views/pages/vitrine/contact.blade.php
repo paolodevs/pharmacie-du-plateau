@@ -12,7 +12,7 @@
       <p class="lead reveal">Retrouvez nos coordonnées à Parakou. Le plus simple : nous appeler ou passer à la pharmacie.</p>
     </div>
   </section>
-  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Nous joindre</span></div></nav>
+  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Nous joindre</span></div></nav>
   <section class="section">
     <div class="container">
       <div class="card-grid two">

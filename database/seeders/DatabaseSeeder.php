@@ -2,24 +2,17 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Données de départ : horaires habituels et postes. Le compte administrateur se crée à part,
+     * volontairement : php artisan db:seed --class=AdminSeeder  (après avoir rempli ADMIN_* dans .env)
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(HoraireSeeder::class);
+        $this->call(PosteSeeder::class);
     }
 }

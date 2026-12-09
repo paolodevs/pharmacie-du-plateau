@@ -1,14 +1,50 @@
 @extends('layouts.admin')
 
 @section('title', 'Journal des actions importantes · Pharmacie du Plateau')
-@section('description', 'Le journal métier réel devra conserver les actions importantes sans exposer de données sensibles.')
+@section('description', 'Qui a fait quoi, et quand, dans l’espace de gestion.')
 @section('page', 'journal-actions')
 @section('crumb', 'Journal des actions importantes')
 @section('heading', 'Journal des actions importantes')
-@section('lead', 'Le journal métier réel devra conserver les actions importantes sans exposer de données sensibles.')
+@section('lead', 'Qui a fait quoi, et quand, dans l’espace de gestion. Aucune donnée de santé ni mot de passe n’y est enregistré.')
+
+@section('reel', '1')
 
 @section('content')
-@verbatim
-<div class="notice notice-danger"><span class="notice-icon">!</span><p>Ne jamais inclure d&rsquo;information m&eacute;dicale ou personnelle dans les journaux, r&eacute;f&eacute;rences ou URL.</p></div><div class="table-toolbar"><h2 style="font-size:1.8rem">Événements fictifs</h2><span class="badge">Démonstration sans données client</span></div><div class="data-table-wrap"><table class="data-table"><caption class="visually-hidden">Événements génériques fictifs</caption><thead><tr><th>Quand</th><th>Catégorie</th><th>Action</th><th>État</th></tr></thead><tbody><tr><td>[date à confirmer]</td><td>Configuration</td><td>Exemple de mise à jour de planning</td><td><span class="badge">Démo</span></td></tr><tr><td>[date à confirmer]</td><td>Publication</td><td>Exemple de validation éditoriale</td><td><span class="badge">Démo</span></td></tr></tbody></table></div><p class="small muted" style="margin-top:14px">Dans le service réel, conserver auteur autorisé, date, action et résultat — jamais de donnée personnelle ou de santé dans le journal.</p>
-@endverbatim
+@if ($actions->isEmpty())
+  <p class="muted">Aucune action enregistrée pour le moment.</p>
+@else
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <caption class="visually-hidden">Actions importantes enregistrées</caption>
+      <thead><tr><th>Quand</th><th>Qui</th><th>Action</th><th>Détail</th></tr></thead>
+      <tbody>
+        @foreach ($actions as $a)
+          <tr>
+            <td>{{ $a->created_at->format('d/m/Y H:i') }}</td>
+            <td>{{ $a->user?->name ?? $a->auteur ?? 'Compte supprimé' }}</td>
+            <td><span class="badge">{{ $a->libelle() }}</span></td>
+            <td>
+              @if ($a->details)
+                @foreach ($a->details as $cle => $valeur)
+                  {{ str_replace('_', ' ', $cle) }} : {{ is_array($valeur) ? json_encode($valeur) : $valeur }}@if (! $loop->last) · @endif
+                @endforeach
+              @else
+                -
+              @endif
+            </td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+
+  @if ($actions->hasPages())
+    <p class="small" style="margin-top:14px">
+      @if ($actions->previousPageUrl()) <a href="{{ $actions->previousPageUrl() }}">← Plus récentes</a> @endif
+      Page {{ $actions->currentPage() }} sur {{ $actions->lastPage() }}
+      @if ($actions->nextPageUrl()) <a href="{{ $actions->nextPageUrl() }}">Plus anciennes →</a> @endif
+    </p>
+  @endif
+@endif
+<p class="small muted" style="margin-top:14px">Seules des informations utiles et non sensibles sont conservées : auteur, date, action et dates concernées.</p>
 @endsection

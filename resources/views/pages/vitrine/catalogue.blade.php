@@ -5,7 +5,7 @@
 
 @section('content')
 @verbatim
-<main id="main-content" data-page="catalogue"><section class="page-hero" style="--page-hero-image: url('/assets/images/catalogue/cosmetiques-vitrine.jpg')"><div class="container"><span class="eyebrow reveal">Rubriques</span><h1 class="display-title page-title" data-split-title>Catalogue informatif</h1><p class="lead reveal">Les familles de produits proposées à la pharmacie : cosmétiques et consommables médicaux.</p></div></section><nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Rubriques</span></div></nav>
+<main id="main-content" data-page="catalogue"><section class="page-hero" style="--page-hero-image: url('/assets/images/catalogue/cosmetiques-vitrine.jpg')"><div class="container"><span class="eyebrow reveal">Rubriques</span><h1 class="display-title page-title" data-split-title>Catalogue informatif</h1><p class="lead reveal">Les familles de produits proposées à la pharmacie : cosmétiques et consommables médicaux.</p></div></section><nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a @endverbatim href="{{ route('home') }}"@verbatim data-transition>Accueil</a><span aria-hidden="true">/</span><span>Rubriques</span></div></nav>
 <section class="section section-tight">
 <div class="container">
 <div class="section-heading"><div><span class="eyebrow">Catégories</span><h2>Parcourir les rubriques</h2><p>Pour connaître la disponibilité d’un produit, demandez conseil à l’équipe.</p></div></div>
@@ -43,7 +43,7 @@
 </div>
 <div class="content-copy reveal" style="margin-top:24px">
 <p>Pour savoir si un produit précis est disponible, venez nous voir à la pharmacie en indiquant ce dont vous avez besoin : notre équipe vous répondra et vous conseillera.</p>
-<a class="button" href="contact.html" data-transition>Coordonnées &amp; itinéraire</a>
+<a class="button" @endverbatim href="{{ route('contact') }}"@verbatim data-transition>Coordonnées &amp; itinéraire</a>
 </div>
 </div>
 </section>

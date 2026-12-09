@@ -7,6 +7,8 @@
 @section('heading', 'Gestion des horaires & gardes')
 @section('lead', 'Écran de préparation du planning hebdomadaire, du calendrier de garde et des fermetures exceptionnelles.')
 
+@section('reel', '1')
+
 @section('content')
 @if (session('status'))
   <div class="notice"><span class="notice-icon">i</span><p>{{ session('status') }}</p></div>
@@ -19,21 +21,36 @@
 @endphp
 
 <div class="table-toolbar"><h2 style="font-size:1.8rem">Horaires habituels</h2></div>
-<div class="data-table-wrap">
-  <table class="data-table">
-    <thead><tr><th>Jour</th><th>État</th><th>Ouverture</th><th>Fermeture</th></tr></thead>
-    <tbody>
-      @foreach ($horaires as $h)
-        <tr>
-          <th scope="row">{{ $jours[$h->jour] }}</th>
-          <td>{{ $h->ouvert ? 'Ouvert' : 'Fermé' }}</td>
-          <td>{{ $h->ouvert ? substr($h->ouverture, 0, 5) : '-' }}</td>
-          <td>{{ $h->ouvert ? substr($h->fermeture, 0, 5) : '-' }}</td>
-        </tr>
-      @endforeach
-    </tbody>
-  </table>
-</div>
+<form method="POST" action="{{ route('horaires.update') }}">
+  @csrf
+  @method('PUT')
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Jour</th><th>Ouvert</th><th>Ouverture</th><th>Fermeture</th></tr></thead>
+      <tbody>
+        @foreach ($jours as $numero => $nomJour)
+          @php
+              $h = $horaires->firstWhere('jour', $numero);
+              $ouvert = (bool) old("horaires.{$numero}.ouvert", $h ? $h->ouvert : $numero < 7);
+              $ouverture = old("horaires.{$numero}.ouverture", $h && $h->ouverture ? substr($h->ouverture, 0, 5) : '');
+              $fermeture = old("horaires.{$numero}.fermeture", $h && $h->fermeture ? substr($h->fermeture, 0, 5) : '');
+          @endphp
+          <tr>
+            <th scope="row">{{ $nomJour }}</th>
+            <td>
+              <input type="hidden" name="horaires[{{ $numero }}][ouvert]" value="0">
+              <label><input type="checkbox" name="horaires[{{ $numero }}][ouvert]" value="1" @checked($ouvert)> Ouvert</label>
+            </td>
+            <td><input type="time" name="horaires[{{ $numero }}][ouverture]" value="{{ $ouverture }}" aria-label="Ouverture {{ $nomJour }}"></td>
+            <td><input type="time" name="horaires[{{ $numero }}][fermeture]" value="{{ $fermeture }}" aria-label="Fermeture {{ $nomJour }}"></td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin-top:10px">Décochez « Ouvert » pour un jour de fermeture : les heures sont alors ignorées.</p>
+  <button class="button" type="submit" style="margin-top:12px">Enregistrer les horaires</button>
+</form>
 <div class="table-toolbar" style="margin-top:28px"><h2 style="font-size:1.8rem">Semaines de garde à venir</h2></div>
 
 @if ($gardes->isEmpty())

@@ -1,14 +1,219 @@
 @extends('layouts.admin')
 
 @section('title', 'Comptes professionnels & rôles · Pharmacie du Plateau')
-@section('description', 'Gestion des comptes professionnels, des rôles définis par la pharmacienne et de la désactivation rapide.')
+@section('description', 'Création des comptes du personnel, rôles, désactivation et mots de passe.')
 @section('page', 'admin-comptes')
 @section('crumb', 'Comptes professionnels & rôles')
 @section('heading', 'Comptes professionnels & rôles')
-@section('lead', 'Gestion des comptes professionnels, des rôles définis par la pharmacienne et de la désactivation rapide.')
+@section('lead', 'Créez les comptes du personnel, choisissez le poste et cochez les accès de chaque employé(e), désactivez ou supprimez un compte. Chaque action est enregistrée dans le journal. Les clients gèrent leur compte eux-mêmes (voir « Clients »).')
+@section('reel', '1')
 
 @section('content')
-@verbatim
-<div class="table-toolbar"><h2 style="font-size:1.8rem">Comptes de démonstration</h2><span class="badge">Personnel : noms à confirmer</span></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Compte</th><th>Rôle</th><th>État</th><th>Action prévue</th></tr></thead><tbody><tr><td>[personnel à confirmer]</td><td>Défini par la pharmacienne</td><td><span class="badge">Non connecté</span></td><td>Désactivation rapide · non active</td></tr></tbody></table></div><form class="form-panel" data-demo-form style="margin-top:22px"><h3>Préparer un changement · démo</h3><div class="field"><label for="staff-name">Nom professionnel</label><input id="staff-name" placeholder="[nom à confirmer]" required></div><div class="field"><label for="staff-role">Rôle</label><select id="staff-role" required><option value="">Rôle défini par la pharmacienne</option><option>Rôle autorisé · à configurer</option></select></div><div class="checkbox-row"><input id="staff-disable" type="checkbox"><label for="staff-disable">Préparer une désactivation rapide (non appliquée)</label></div><button class="button" type="submit">Valider · démo</button><p class="form-status" data-form-status role="status"></p></form>
-@endverbatim
+@php
+    $roles = ['admin' => 'Administratrice', 'employe' => 'Employé(e)'];
+    $moi = auth()->user();
+@endphp
+
+@if (session('status'))
+  <div class="notice"><span class="notice-icon">i</span><p>{{ session('status') }}</p></div>
+@endif
+@if ($errors->any())
+  <div class="notice notice-danger"><span class="notice-icon">!</span><p>{{ $errors->first() }}</p></div>
+@endif
+
+<div class="table-toolbar"><h2 style="font-size:1.8rem">Comptes</h2><span class="badge">{{ $comptes->total() }} résultat{{ $comptes->total() > 1 ? 's' : '' }}</span></div>
+
+<form method="GET" action="{{ route('admin-comptes') }}" class="adm-filters" role="search">
+  <input class="filter-control" type="search" name="q" value="{{ $q }}" placeholder="Nom ou e-mail" aria-label="Rechercher un compte">
+  <select class="filter-control" name="role" aria-label="Filtrer par rôle">
+    <option value="">Tous les rôles</option>
+    @foreach ($roles as $cle => $libelle)
+      <option value="{{ $cle }}" @selected($role === $cle)>{{ $libelle }}</option>
+    @endforeach
+  </select>
+  <select class="filter-control" name="statut" aria-label="Filtrer par état">
+    <option value="">Tous les états</option>
+    <option value="actif" @selected($statut === 'actif')>Actifs</option>
+    <option value="desactive" @selected($statut === 'desactive')>Désactivés</option>
+  </select>
+  <button class="button button-small" type="submit">Filtrer</button>
+  @if ($q !== '' || $role || $statut) <a class="button button-small button-secondary" href="{{ route('admin-comptes') }}">Réinitialiser</a> @endif
+</form>
+
+@if ($comptes->isEmpty())
+  <p class="muted">Aucun compte ne correspond à cette recherche.</p>
+@else
+  <div class="data-table-wrap">
+    <table class="data-table adm-stacked">
+      <caption class="visually-hidden">Comptes de la pharmacie</caption>
+      <thead><tr><th>Compte</th><th>Rôle et accès</th><th>État</th><th>Actions</th></tr></thead>
+      <tbody>
+        @foreach ($comptes as $c)
+          @php $estMoi = $c->is($moi); @endphp
+          <tr>
+            <td data-label="Compte">
+              <strong>{{ $c->name }}</strong>@if ($estMoi) <span class="badge">Vous</span>@endif<br>
+              <span class="small muted">{{ $c->email }}</span>
+            </td>
+            <td data-label="Rôle et accès">
+              @if ($estMoi)
+                {{ $roles[$c->role] ?? $c->role }}
+              @else
+                <form method="POST" action="{{ route('comptes.role', $c) }}" class="adm-inline">
+                  @csrf
+                  @method('PUT')
+                  <select name="role" class="filter-control" aria-label="Rôle de {{ $c->name }}">
+                    @foreach ($roles as $cle => $libelle)
+                      <option value="{{ $cle }}" @selected($c->role === $cle)>{{ $libelle }}</option>
+                    @endforeach
+                  </select>
+                  <button class="button button-small button-secondary" type="submit">Changer</button>
+                </form>
+              @endif
+
+              @if ($c->isAdmin())
+                <p class="small muted" style="margin-top:8px">Tous les accès.</p>
+              @else
+                <p class="small" style="margin-top:8px">
+                  <strong>{{ $c->poste?->nom ?? 'Sans poste' }}</strong><br>
+                  <span class="muted">{{ collect($c->permissionsEffectives())->map(fn ($p) => $catalogue[$p][0])->implode(' · ') ?: 'Aucun accès particulier' }}</span>
+                </p>
+                @unless ($estMoi)
+                <details style="margin-top:8px">
+                  <summary>Poste et accès</summary>
+                  <form method="POST" action="{{ route('comptes.acces', $c) }}" style="margin-top:8px" data-acces-form>
+                    @csrf
+                    @method('PUT')
+                    <label class="small" for="poste-{{ $c->id }}">Poste</label>
+                    <select id="poste-{{ $c->id }}" name="poste_id" class="filter-control" data-poste-select>
+                      <option value="">— aucun —</option>
+                      @foreach ($postes as $poste)
+                        <option value="{{ $poste->id }}" data-permissions="{{ json_encode($poste->permissions ?? []) }}" data-direction="{{ $poste->direction ? '1' : '0' }}" @selected($c->poste_id === $poste->id)>{{ $poste->nom }}</option>
+                      @endforeach
+                    </select>
+                    <p class="small muted">Choisir un poste coche d’office ses accès habituels ; vous pouvez ensuite en ajouter ou en retirer.</p>
+                    @foreach ($catalogue as $cle => [$libelle, $explication])
+                      <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0">
+                        <input type="checkbox" name="permissions[]" value="{{ $cle }}" @checked($c->aPermission($cle))>
+                        <span><strong>{{ $libelle }}</strong><br><span class="small muted">{{ $explication }}</span></span>
+                      </label>
+                    @endforeach
+                    <div data-planning-section @if (! $c->estDirection()) hidden @endif style="margin-top:10px">
+                      <p class="small"><strong>Plannings que cette personne peut consulter</strong><br><span class="muted">Poste de direction : cochez les postes dont elle voit le planning. Sans case cochée, elle ne voit aucun planning d’autrui. Vous seule voyez tout.</span></p>
+                      @foreach ($postes as $p)
+                        <label style="display:flex;gap:8px;align-items:center;margin:4px 0">
+                          <input type="checkbox" name="planning_postes[]" value="{{ $p->id }}" @checked(in_array($p->id, $c->planning_postes ?? [], true))>
+                          <span>{{ $p->nom }}</span>
+                        </label>
+                      @endforeach
+                    </div>
+                    <button class="button button-small" type="submit">Enregistrer les accès</button>
+                  </form>
+                </details>
+                @endunless
+              @endif
+            </td>
+            <td data-label="État">
+              <span class="badge">{{ $c->actif ? 'Actif' : 'Désactivé' }}</span><br>
+              <span class="small muted">{{ $c->derniere_connexion ? 'Vu le '.$c->derniere_connexion->format('d/m/Y H:i') : 'Jamais connecté' }}</span>
+            </td>
+            <td data-label="Actions">
+              @if ($estMoi)
+                <span class="small muted">Votre propre compte ne se modifie pas ici.</span>
+              @else
+                @if ($c->actif)
+                  <form method="POST" action="{{ route('comptes.desactiver', $c) }}" onsubmit="return confirm(@js('Désactiver le compte de '.$c->name.' ? La personne sera déconnectée.'));">
+                    @csrf
+                    @method('PUT')
+                    <button class="button button-small" type="submit">Désactiver</button>
+                  </form>
+                @else
+                  <form method="POST" action="{{ route('comptes.reactiver', $c) }}">
+                    @csrf
+                    @method('PUT')
+                    <button class="button button-small" type="submit">Réactiver</button>
+                  </form>
+                  <form method="POST" action="{{ route('comptes.supprimer', $c) }}" style="margin-top:8px" onsubmit="return confirm(@js('Supprimer DÉFINITIVEMENT le compte de '.$c->name.' ? Cette action est irréversible. Ses actions passées resteront visibles dans le journal.'));">
+                    @csrf
+                    @method('DELETE')
+                    <button class="button button-small button-secondary" type="submit">Supprimer définitivement</button>
+                  </form>
+                @endif
+                @if (! $c->doit_changer_mot_de_passe)
+                  <p class="small muted" style="margin-top:8px">Mot de passe choisi par la personne : seule elle peut le changer (« Mot de passe oublié »).</p>
+                @else
+                <details style="margin-top:8px">
+                  <summary>Nouveau mot de passe provisoire</summary>
+                  <form method="POST" action="{{ route('comptes.mot-de-passe', $c) }}" class="adm-inline" style="margin-top:8px">
+                    @csrf
+                    @method('PUT')
+                    <input class="filter-control" type="text" name="password" minlength="12" required autocomplete="off" placeholder="12 caractères minimum" aria-label="Nouveau mot de passe de {{ $c->name }}">
+                    <button class="button button-small button-secondary" type="submit">Enregistrer</button>
+                  </form>
+                </details>
+                @endif
+              @endif
+            </td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+
+  @if ($comptes->hasPages())
+    <p class="small" style="margin-top:14px">
+      @if ($comptes->previousPageUrl()) <a href="{{ $comptes->previousPageUrl() }}">← Précédents</a> @endif
+      Page {{ $comptes->currentPage() }} sur {{ $comptes->lastPage() }}
+      @if ($comptes->nextPageUrl()) <a href="{{ $comptes->nextPageUrl() }}">Suivants →</a> @endif
+    </p>
+  @endif
+@endif
+
+<form class="form-panel" method="POST" action="{{ route('comptes.store') }}" style="margin-top:28px" autocomplete="off">
+  @csrf
+  <h3>Créer un compte du personnel</h3>
+  <p class="muted">Choisissez un mot de passe provisoire et transmettez-le de vive voix. Il ne sera jamais affiché ni enregistré en clair.</p>
+  <div class="field-grid">
+    <div class="field"><label for="nc-nom">Nom et prénom</label><input id="nc-nom" name="name" value="{{ old('name') }}" required maxlength="255"></div>
+    <div class="field"><label for="nc-email">Adresse e-mail</label><input id="nc-email" type="email" name="email" value="{{ old('email') }}" required maxlength="255"></div>
+  </div>
+  <div class="field-grid">
+    <div class="field">
+      <label for="nc-role">Rôle</label>
+      <select id="nc-role" name="role" required>
+        <option value="employe" @selected(old('role', 'employe') === 'employe')>Employé(e)</option>
+        <option value="admin" @selected(old('role') === 'admin')>Administratrice</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="nc-poste">Poste (employé(e))</label>
+      <select id="nc-poste" name="poste_id">
+        <option value="">— aucun —</option>
+        @foreach ($postes as $poste)
+          <option value="{{ $poste->id }}" @selected((string) old('poste_id') === (string) $poste->id)>{{ $poste->nom }}</option>
+        @endforeach
+      </select>
+    </div>
+    <div class="field"><label for="nc-mdp">Mot de passe provisoire</label><input id="nc-mdp" type="text" name="password" minlength="12" required autocomplete="off" placeholder="12 caractères minimum"></div>
+  </div>
+  <p class="small muted">Les accès de départ sont ceux du poste choisi ; vous pourrez les ajuster ensuite avec « Poste et accès ».</p>
+  <button class="button" type="submit">Créer le compte</button>
+</form>
+
+<script>
+  // Quand on change de poste, on coche les accès habituels de ce poste (modifiables avant d'enregistrer).
+  document.querySelectorAll('[data-acces-form]').forEach(function (form) {
+    var select = form.querySelector('[data-poste-select]');
+    select.addEventListener('change', function () {
+      var option = select.options[select.selectedIndex];
+      var section = form.querySelector('[data-planning-section]');
+      if (section) { section.hidden = option.dataset.direction !== '1'; }
+      if (!option.value) { return; }
+      var accordes = JSON.parse(option.dataset.permissions || '[]');
+      form.querySelectorAll('input[type=checkbox]').forEach(function (box) {
+        box.checked = accordes.indexOf(box.value) !== -1;
+      });
+    });
+  });
+</script>
 @endsection

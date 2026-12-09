@@ -9,7 +9,7 @@
   <section class="page-hero">
     <div class="container">
       <div class="breadcrumbs">
-        <a href="index.html" data-transition>Accueil</a>
+        <a @endverbatim href="{{ route('home') }}"@verbatim data-transition>Accueil</a>
         <span aria-hidden="true">/</span>
         <span>Espace client</span>
       </div>
@@ -31,7 +31,7 @@
         
       </div>
       <div class="card-grid four">
-        <a class="surface-card reveal" href="mes-commandes.html" data-transition data-tilt data-cursor-label>
+        <a class="surface-card reveal" @endverbatim href="{{ route('mes-commandes') }}"@verbatim data-transition data-tilt data-cursor-label>
           <span class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/>
@@ -42,7 +42,7 @@
           <p>Suivez vos commandes de miel, de la réception au retrait.</p>
           <span class="card-footer"><span>Voir mes commandes</span></span>
         </a>
-        <a class="surface-card reveal" href="mes-demandes.html" data-transition data-tilt data-cursor-label>
+        <a class="surface-card reveal" @endverbatim href="{{ route('mes-demandes') }}"@verbatim data-transition data-tilt data-cursor-label>
           <span class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/>
@@ -53,7 +53,7 @@
           <p>Comment adresser une demande à la pharmacie.</p>
           <span class="card-footer"><span>Voir comment faire</span></span>
         </a>
-        <a class="surface-card reveal" href="messagerie.html" data-transition data-tilt data-cursor-label>
+        <a class="surface-card reveal" @endverbatim href="{{ route('messagerie') }}"@verbatim data-transition data-tilt data-cursor-label>
           <span class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/>
@@ -64,7 +64,7 @@
           <p>Comment joindre la pharmacie pour une question pratique..</p>
           <span class="card-footer"><span>Contacter la pharmacie</span></span>
         </a>
-        <a class="surface-card reveal" href="profil.html" data-transition data-tilt data-cursor-label>
+        <a class="surface-card reveal" @endverbatim href="{{ route('profil') }}"@verbatim data-transition data-tilt data-cursor-label>
           <span class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/>

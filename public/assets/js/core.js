@@ -588,10 +588,11 @@ const saved = localStorage.getItem(storageKey);
   }
 
   function setupActiveNav() {
-    const file = location.pathname.split("/").pop() || "index.html";
+    // Compare le dernier morceau de l'URL, sans ".html" : /contact et contact.html sont la même page.
+    const nom = (chemin) => (chemin.split("/").filter(Boolean).pop() || "index").replace(/\.html$/, "");
+    const courant = nom(location.pathname);
     document.querySelectorAll("[data-main-nav] a").forEach((link) => {
-      const linkFile = new URL(link.href, location.href).pathname.split("/").pop();
-      if (linkFile === file || (file === "" && linkFile === "index.html")) link.setAttribute("aria-current", "page");
+      if (nom(new URL(link.href, location.href).pathname) === courant) link.setAttribute("aria-current", "page");
     });
   }
 

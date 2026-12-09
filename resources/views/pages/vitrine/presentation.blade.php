@@ -16,7 +16,7 @@
                 </div>
             </section>
             <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane">
-                <div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Présentation</span></div>
+                <div class="container"><a @endverbatim href="{{ route('home') }}"@verbatim data-transition>Accueil</a><span aria-hidden="true">/</span><span>Présentation</span></div>
             </nav>
             <section class="section">
                 <div class="container">
@@ -32,7 +32,7 @@
                                 humain, personnalisé et hautement professionnel.</p>
                             <p><strong>Adresse :</strong> <span data-contact-value="address">Rue de l’OPT, Dokparou-Est,
                                     Parakou</span>.</p>
-                            <a class="button" href="contact.html" data-transition>Coordonnées &amp; itinéraire</a>
+                            <a class="button" @endverbatim href="{{ route('contact') }}"@verbatim data-transition>Coordonnées &amp; itinéraire</a>
                         </div>
                         <div class="glass-card reveal">
                             <span class="eyebrow">Notre politique qualité</span>

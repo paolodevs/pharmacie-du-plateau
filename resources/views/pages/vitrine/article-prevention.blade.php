@@ -12,7 +12,7 @@
       <p class="lead reveal">Quelques repères généraux pour préparer un échange avec un professionnel de santé.</p>
     </div>
   </section>
-  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><a href="sensibilisation.html" data-transition>Sensibilisation</a><span aria-hidden="true">/</span><span>Article de prévention</span></div></nav>
+  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><a href="{{ route('sensibilisation') }}" data-transition>Sensibilisation</a><span aria-hidden="true">/</span><span>Article de prévention</span></div></nav>
   <section class="section">
     <div class="narrow">
       <div class="notice notice-warning" style="margin:24px 0">
@@ -26,7 +26,7 @@
         <p>Les conseils généraux trouvés en ligne ne tiennent pas nécessairement compte de votre situation. Pour une question qui concerne votre santé ou celle d’un proche, adressez-vous à un professionnel qualifié.</p>
         <h2>En cas de situation urgente</h2>
         <p>Cette page n’est pas un service d’urgence. Appelez les services d’urgence ou rendez-vous au centre de santé le plus proche.</p>
-        <a class="button button-secondary" href="sensibilisation.html" data-transition>Retour à la sensibilisation</a>
+        <a class="button button-secondary" href="{{ route('sensibilisation') }}" data-transition>Retour à la sensibilisation</a>
       </article>
     </div>
   </section>

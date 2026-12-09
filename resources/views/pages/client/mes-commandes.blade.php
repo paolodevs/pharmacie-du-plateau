@@ -8,9 +8,9 @@
   <section class="page-hero">
     <div class="container">
       <div class="breadcrumbs">
-        <a href="index.html" data-transition>Accueil</a>
+        <a href="{{ route('home') }}" data-transition>Accueil</a>
         <span aria-hidden="true">/</span>
-        <a href="espace-client.html" data-transition>Espace client</a>
+        <a href="{{ route('espace-client') }}" data-transition>Espace client</a>
         <span aria-hidden="true">/</span>
         <span>Mes commandes</span>
       </div>
@@ -23,7 +23,7 @@
     <div class="narrow content-copy">
       <h2>Commander du miel</h2>
       <p>Le miel est un produit de saison. Pour commander ou précommander en fin de saison, appelez le 01 95 13 25 30 ou passez à la pharmacie. Le retrait se fait à la pharmacie ; pour une livraison, renseignez-vous auprès de la pharmacie sur les zones et les frais.</p>
-      <p><a class="button button-small" href="miel.html" data-transition>Voir le miel</a></p>
+      <p><a class="button button-small" href="{{ route('miel') }}" data-transition>Voir le miel</a></p>
 
       <h2>Modes de paiement</h2>
       <p>Espèces, MTN, Moov et Celtiis. Le chèque est accepté pour les cliniques.</p>

@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Garde;
 use App\Models\Horaire;
+use App\Models\JournalAction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class HoraireGardeController extends Controller
 {
@@ -17,7 +20,7 @@ class HoraireGardeController extends Controller
         ]);
     }
 
-        public function publique()
+    public function publique()
     {
         $aujourdhui = today();
 
@@ -34,22 +37,32 @@ class HoraireGardeController extends Controller
         ]);
     }
 
+    /* ---------- Gardes ---------- */
+
     public function storeGarde(Request $request)
     {
-        Garde::create($this->validerGarde($request));
+        $data = $this->validerGarde($request);
+        $garde = Garde::create($data);
+
+        JournalAction::enregistrer('garde.creee', $garde, $this->resume($data));
 
         return back()->with('status', 'Garde enregistrée.');
     }
 
     public function updateGarde(Request $request, Garde $garde)
     {
-        $garde->update($this->validerGarde($request));
+        $data = $this->validerGarde($request, $garde);
+        $garde->update($data);
+
+        JournalAction::enregistrer('garde.modifiee', $garde, $this->resume($data));
 
         return back()->with('status', 'Garde modifiée.');
     }
 
     public function destroyGarde(Garde $garde)
     {
+        JournalAction::enregistrer('garde.supprimee', $garde, $this->resume($garde->only(['debut', 'fin'])));
+
         $garde->delete();
 
         return back()->with('status', 'Garde supprimée.');
@@ -72,24 +85,89 @@ class HoraireGardeController extends Controller
         $depart = Carbon::parse($data['debut']);
         $crees = 0;
 
-        for ($i = 0; $i < $data['nombre']; $i++) {
-            $debut = $depart->copy()->addWeeks(3 * $i);
+        // Tout ou rien : si une écriture échoue, aucune garde de la série n'est enregistrée.
+        DB::transaction(function () use ($data, $depart, &$crees) {
+            for ($i = 0; $i < $data['nombre']; $i++) {
+                $debut = $depart->copy()->addWeeks(3 * $i);
+                $fin = $debut->copy()->addDays(6);
 
-            if (! Garde::whereDate('debut', $debut)->exists()) {
-                Garde::create([
-                    'debut' => $debut->toDateString(),
-                    'fin' => $debut->copy()->addDays(6)->toDateString(),
-                ]);
-                $crees++;
+                // Une période qui en chevauche une déjà enregistrée est ignorée.
+                if (! $this->chevauche($debut->toDateString(), $fin->toDateString())) {
+                    Garde::create(['debut' => $debut->toDateString(), 'fin' => $fin->toDateString()]);
+                    $crees++;
+                }
             }
-        }
+
+            JournalAction::enregistrer('gardes.generees', null, ['crees' => $crees, 'premier_jour' => $depart->toDateString()]);
+        });
 
         return back()->with('status', $crees.' garde(s) créée(s).');
     }
 
-    private function validerGarde(Request $request): array
+    /* ---------- Horaires habituels ---------- */
+
+    public function updateHoraires(Request $request)
     {
-        return $request->validate([
+        $request->validate([
+            'horaires' => ['required', 'array'],
+        ], [
+            'horaires.required' => 'Les horaires sont manquants.',
+        ]);
+
+        $saisie = $request->input('horaires', []);
+        $erreurs = [];
+        $lignes = [];
+        $noms = [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi', 7 => 'dimanche'];
+
+        foreach ($noms as $jour => $nom) {
+            $ligne = $saisie[$jour] ?? null;
+
+            if (! is_array($ligne)) {
+                $erreurs["horaires.$jour"] = "Les horaires du $nom sont manquants.";
+                continue;
+            }
+
+            $ouvert = filter_var($ligne['ouvert'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+            if (! $ouvert) {
+                $lignes[$jour] = ['ouvert' => false, 'ouverture' => null, 'fermeture' => null];
+                continue;
+            }
+
+            $ouverture = $ligne['ouverture'] ?? '';
+            $fermeture = $ligne['fermeture'] ?? '';
+            $format = fn ($h) => is_string($h) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $h) === 1;
+
+            if (! $format($ouverture) || ! $format($fermeture)) {
+                $erreurs["horaires.$jour"] = "Indiquez l’heure d’ouverture et de fermeture du $nom (format 08:00).";
+            } elseif ($fermeture <= $ouverture) {
+                $erreurs["horaires.$jour"] = "Le $nom : la fermeture doit être après l’ouverture.";
+            } else {
+                $lignes[$jour] = ['ouvert' => true, 'ouverture' => $ouverture, 'fermeture' => $fermeture];
+            }
+        }
+
+        if ($erreurs) {
+            throw ValidationException::withMessages($erreurs);
+        }
+
+        // Tout ou rien : les sept jours sont enregistrés ensemble, ou aucun.
+        DB::transaction(function () use ($lignes) {
+            foreach ($lignes as $jour => $valeurs) {
+                Horaire::updateOrCreate(['jour' => $jour], $valeurs);
+            }
+
+            JournalAction::enregistrer('horaires.modifies');
+        });
+
+        return back()->with('status', 'Horaires enregistrés.');
+    }
+
+    /* ---------- Outils ---------- */
+
+    private function validerGarde(Request $request, ?Garde $garde = null): array
+    {
+        $data = $request->validate([
             'debut' => ['required', 'date'],
             'fin' => ['required', 'date', 'after_or_equal:debut'],
             'note' => ['nullable', 'string', 'max:255'],
@@ -101,5 +179,31 @@ class HoraireGardeController extends Controller
             'fin.after_or_equal' => 'La date de fin doit être le même jour que le début, ou après.',
             'note.max' => 'La note est trop longue (255 caractères au maximum).',
         ]);
+
+        if ($this->chevauche(Carbon::parse($data['debut'])->toDateString(), Carbon::parse($data['fin'])->toDateString(), $garde)) {
+            throw ValidationException::withMessages([
+                'debut' => 'Cette période chevauche une garde déjà enregistrée.',
+            ]);
+        }
+
+        return $data;
+    }
+
+    /** Vrai si une garde existe déjà sur tout ou partie de la période (en ignorant, si besoin, la garde modifiée). */
+    private function chevauche(string $debut, string $fin, ?Garde $ignorer = null): bool
+    {
+        return Garde::whereDate('debut', '<=', $fin)
+            ->whereDate('fin', '>=', $debut)
+            ->when($ignorer, fn ($q) => $q->whereKeyNot($ignorer->getKey()))
+            ->exists();
+    }
+
+    /** Dates seules dans le journal, sans la note libre. */
+    private function resume(array $data): array
+    {
+        return [
+            'debut' => Carbon::parse($data['debut'])->toDateString(),
+            'fin' => Carbon::parse($data['fin'])->toDateString(),
+        ];
     }
 }

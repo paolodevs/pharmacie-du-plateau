@@ -12,7 +12,7 @@
       <p class="lead reveal">Un produit de saison, à retirer à la pharmacie ou à se faire livrer.</p>
     </div>
   </section>
-  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="index.html" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Produit alimentaire</span></div></nav>
+  <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Produit alimentaire</span></div></nav>
   <section class="section">
     <div class="container">
       <div class="product-layout">
@@ -32,7 +32,7 @@
           <p><strong>Paiement :</strong> espèces, MTN, Moov ou Celtiis. </p>
           <div class="button-row" style="margin-top:20px">
             <a class="button" href="tel:+2290195132530">Appeler le 01 95 13 25 30</a>
-            <a class="button button-secondary" href="contact.html" data-transition>Nous trouver</a>
+            <a class="button button-secondary" href="{{ route('contact') }}" data-transition>Nous trouver</a>
           </div>
           <p class="small muted" style="margin-top:12px">La commande en ligne n’est pas encore disponible : appelez la pharmacie ou passez au comptoir.</p>
         </div>

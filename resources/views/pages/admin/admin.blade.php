@@ -108,13 +108,13 @@
       <ul class="adm-duty" data-duty-list>
         <li><strong>[date à confirmer]</strong>Aucune garde publiée</li>
       </ul>
-      <a class="adm-add" href="admin-planning.html">Ajouter une garde ou une fermeture</a>
+      <a class="adm-add" @endverbatim href="{{ route('admin-planning') }}"@verbatim>Ajouter une garde ou une fermeture</a>
     </section>
 
     <section class="adm-card" aria-labelledby="log-mini">
       <div class="adm-card-head">
         <h2 id="log-mini">Dernières actions</h2>
-        <a class="adm-arrow" href="journal-actions.html">Journal <span aria-hidden="true">→</span></a>
+        <a class="adm-arrow" @endverbatim href="{{ route('journal-actions') }}"@verbatim>Journal <span aria-hidden="true">→</span></a>
       </div>
       <ul class="adm-minilog">
         <li><span>[date à confirmer]</span> Exemple de réponse à une demande</li>
