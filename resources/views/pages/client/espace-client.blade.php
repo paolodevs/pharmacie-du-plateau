@@ -78,7 +78,7 @@
       </div>
       <div class="notice notice-danger" style="margin-top:22px">
         <span class="notice-icon" aria-hidden="true">!</span>
-        <p>En cas d’urgence médicale, n’utilisez pas la messagerie du site : appelez les services d’urgence ou rendez-vous au centre de santé le plus proche. Pour une question non urgente, appelez la pharmacie au 01 95 13 25 30 / 01 64 05 04 05 ; les réponses du site ne sont pas immédiates. </p>
+        <p>En cas d’urgence médicale, n’utilisez pas la messagerie du site : appelez les services d’urgence ou rendez-vous au centre de santé le plus proche. Pour une question non urgente, appelez la pharmacie au 01 64 05 04 05 / 01 95 13 25 30 ; les réponses du site ne sont pas immédiates. </p>
       </div>
     </div>
   </section>

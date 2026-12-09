@@ -37,8 +37,17 @@
           <p><a class="button button-secondary" href="{{ route('password.edit') }}" data-transition>Changer mon mot de passe</a></p>
           <form method="POST" action="{{ route('logout') }}">@csrf<button class="button button-secondary" type="submit">Me déconnecter</button></form>
         </div>
+<<<<<<< Updated upstream
       @else
         <form class="form-panel" method="POST" action="{{ route('profil.update') }}">
+=======
+        <div class="field">
+          <span class="muted small">Adresse e-mail</span>
+          <p><strong>{{ auth()->user()->email }}</strong></p>
+        </div>
+        <p class="small muted">Pour modifier ces informations ou supprimer votre compte, contactez la pharmacie au 01 64 05 04 05 ou directement au comptoir.</p>
+        <form method="POST" action="/deconnexion">
+>>>>>>> Stashed changes
           @csrf
           @method('PUT')
           <div class="field"><label for="pf-name">Nom et prénom</label><input id="pf-name" name="name" value="{{ old('name', $user->name) }}" autocomplete="name" required maxlength="255"></div>

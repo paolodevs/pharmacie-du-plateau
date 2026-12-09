@@ -18,7 +18,7 @@
   <section class="section">
     <div class="narrow content-copy">
       <h2>Responsable du site</h2>
-      <p>Le site est exploité par la Pharmacie du Plateau, à Parakou (Bénin). La responsable est ALOU Silfatou, pharmacienne. Pour toute question sur vos données, contactez la pharmacie au 01 95 13 25 30 ou directement au comptoir..</p>
+      <p>Le site est exploité par la Pharmacie du Plateau, à Parakou (Bénin). La responsable est ALOU Silfatou, pharmacienne. Pour toute question sur vos données, contactez la pharmacie au 01 64 05 04 05 ou directement au comptoir..</p>
 
       <h2>Données enregistrées lors de la création d’un compte</h2>
       <p>Lorsque vous créez un compte client, nous enregistrons votre nom, votre adresse e-mail, votre mot de passe et la date à laquelle vous avez accepté cette politique et les conditions d’utilisation. Le mot de passe est conservé sous forme chiffrée : personne, y compris l’équipe de la pharmacie, ne peut le lire. Le site enregistre aussi le type de compte (client) et les dates de création et de modification du compte.</p>
@@ -45,7 +45,11 @@
       <p>Pour la sécurité et la traçabilité de la pharmacie (par exemple en cas de litige sur une commande ou une demande), votre nom, votre adresse e-mail et l’historique de vos commandes et demandes sont conservés à l’écart pendant une durée limitée après la suppression du compte. Cette durée est de [à confirmer par la pharmacie] ans. Ces informations ne servent plus à vous connecter et ne sont consultées que si cela est nécessaire. Passé ce délai, votre nom et votre adresse e-mail sont effacés de ces archives. Vous pouvez ensuite créer un nouveau compte avec la même adresse e-mail.</p>
 
       <h2>Vos droits</h2>
+<<<<<<< Updated upstream
       <p>Vous pouvez modifier votre nom et votre adresse e-mail et supprimer votre compte vous-même depuis « Mon profil ». Pour toute autre demande (consulter ou faire corriger les données conservées), adressez votre demande à la pharmacie, par téléphone au 01 95 13 25 30 ou au 01 64 05 04 05 , en vous identifiant. Nous répondrons dans un délai raisonnable.</p>
+=======
+      <p>Vous pouvez demander à consulter, corriger ou supprimer les données de votre compte. Adressez votre demande à la pharmacie, par téléphone au 01 64 05 04 05 ou au 01 95 13 25 30, en vous identifiant. Nous répondrons dans un délai raisonnable.</p>
+>>>>>>> Stashed changes
 
       <h2>Évolutions de cette page</h2>
       <p>Cette page est mise à jour lorsque le site enregistre de nouvelles données. Dernière mise à jour : [à confirmer].</p>

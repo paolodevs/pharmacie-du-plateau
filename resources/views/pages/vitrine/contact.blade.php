@@ -18,7 +18,7 @@
       <div class="card-grid two">
         <article class="surface-card" id="telephone">
           <span class="eyebrow">Téléphone</span>
-          <h3 data-contact-value="phone">01 95 13 25 30 / 01 64 05 04 05</h3>
+          <h3 data-contact-value="phone">01 64 05 04 05 / 01 95 13 25 30</h3>
           <p>Du lundi au samedi de 8 h à 22 h, et 24 h sur 24 pendant la semaine de garde.</p>
         </article>
         <article class="surface-card" id="adresse">

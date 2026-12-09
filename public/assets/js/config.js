@@ -27,7 +27,7 @@ window.SITE_CONFIG = Object.freeze({
   contact: {
     legalName: "Pharmacie du Plateau Sarl",
     address: "Rue de l’OPT, Dokparou-Est (quartier Amawignon), Parakou — îlot 2374",
-    phone: "01 95 13 25 30 / 01 64 05 04 05",
+    phone: "01 64 05 04 05 / 01 95 13 25 30",
     postalBox: "02 BP 1806 Parakou",
     email: "[à confirmer]",
     mapUrl: "https://www.google.com/maps/search/?api=1&query=Pharmacie+du+Plateau+Parakou"

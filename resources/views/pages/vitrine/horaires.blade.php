@@ -14,7 +14,7 @@
 
 @section('content')
 <main id="main-content" data-page="horaires">
-  <section class="page-hero" style="--page-hero-image: url('/assets/images/pharmacie/facade-enseigne.jpg')">
+  <section class="page-hero" style="--page-hero-image: url('/assets/images/catalogue/équipes au comptoire.jpg')">
     <div class="container">
       <span class="eyebrow reveal">Informations pratiques</span>
       <h1 class="display-title page-title" data-split-title>Horaires & jours de garde</h1>
@@ -54,7 +54,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="2">Les horaires seront bientôt affichés. Appelez le 01 95 13 25 30.</td>
+                <td colspan="2">Les horaires seront bientôt affichés. Appelez le 01 64 05 04 05.</td>
               </tr>
             @endforelse
           </tbody>
@@ -74,7 +74,7 @@
           @else
             <span class="eyebrow">Prochaine garde</span>
             <h3>Date à venir</h3>
-            <p>Le prochain calendrier de garde sera bientôt publié. Appelez le 01 95 13 25 30 pour vous renseigner.</p>
+            <p>Le prochain calendrier de garde sera bientôt publié. Appelez le 01 64 05 04 05 pour vous renseigner.</p>
           @endif
         </article>
         <article class="surface-card">
@@ -93,7 +93,7 @@
 
       <div class="notice notice-warning" style="margin-top:18px">
         <span class="notice-icon" aria-hidden="true">i</span>
-        <p>Le calendrier des gardes est fourni par l’Ordre des pharmaciens. En cas de doute avant de vous déplacer, appelez le 01 95 13 25 30. En cas d’urgence médicale, appelez les services d’urgence ou rendez-vous au centre de santé le plus proche.</p>
+        <p>Le calendrier des gardes est fourni par l’Ordre des pharmaciens. En cas de doute avant de vous déplacer, appelez le 01 64 05 04 05. En cas d’urgence médicale, appelez les services d’urgence ou rendez-vous au centre de santé le plus proche.</p>
       </div>
     </div>
   </section>

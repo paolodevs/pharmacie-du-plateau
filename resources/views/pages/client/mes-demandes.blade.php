@@ -27,7 +27,11 @@
       </div>
 
       <h2>Pour une demande ou une question</h2>
+<<<<<<< Updated upstream
       <p>Appelez le 01 95 13 25 30 ou passez à la pharmacie, du lundi au samedi de 8 h à 22 h, et 24 h sur 24 pendant la semaine de garde. Vous pouvez aussi écrire depuis la <a href="{{ route('contact') }}" data-transition>page Contact</a>, sans donnée de santé.</p>
+=======
+      <p>Appelez le 01 64 05 04 05 ou passez à la pharmacie, du lundi au samedi de 8 h à 22 h, et 24 h sur 24 pendant la semaine de garde. Vous pouvez aussi écrire depuis la <a href="contact.html" data-transition>page Contact</a>, sans donnée de santé.</p>
+>>>>>>> Stashed changes
 
       <h2>Ordonnances</h2>
       <p>Présentez votre ordonnance directement au comptoir. Le pharmacien vous délivre vos médicaments selon la réglementation et vous conseille sur leur bon usage.</p>

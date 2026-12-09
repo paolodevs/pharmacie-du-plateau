@@ -48,7 +48,7 @@
                                         @endverbatim href="{{ route('contact') }}"@verbatim data-transition>Accéder au contact</a></div>
                             </div>
                             <div class="banner-visual" aria-hidden="true">
-                                <img class="hero-art" src="assets/images/banner2.avif" alt="">
+                                <img class="hero-art" src="assets/images/La pharmacienne.jpg" alt="La pharmacienne titulaire">
                             </div>
                         </div>
                     </article>
@@ -139,10 +139,15 @@
                             <h3>Horaires & garde</h3>
                             <p>Planning hebdomadaire, calendrier de garde et date de mise à jour — informations à confirmer.</p>
                             <span class="card-footer"><span>Explorer</span><span aria-hidden="true">↗</span></span>
+<<<<<<< Updated upstream
                         </a><a class="surface-card reveal" @endverbatim href="{{ route('sensibilisation') }}"@verbatim data-transition data-tilt
                             data-cursor-label><img class="card-image"
                                 src="/manus-storage/async-images/SwPk66Db0gi2QLQ1Q1i4Rx/image-3.webp"
                                 alt="Illustration botanique décorative" loading="lazy">
+=======
+                        </a><a class="surface-card reveal" href="sensibilisation.html" data-transition data-tilt
+                            data-cursor-label>
+>>>>>>> Stashed changes
                             <span class="card-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                                     stroke-linecap="round" stroke-linejoin="round">
