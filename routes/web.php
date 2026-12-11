@@ -1,13 +1,22 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminCatalogueController;
+use App\Http\Controllers\AdminPublicationsController;
 use App\Http\Controllers\ClientsController;
 use App\Http\Controllers\ComptesController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemandesController;
+use App\Http\Controllers\DemandesProController;
 use App\Http\Controllers\HoraireGardeController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MotDePasseController;
+use App\Http\Controllers\PlanningController;
+use App\Http\Controllers\PlanningEquipeController;
 use App\Http\Controllers\PostesController;
+use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\PublicationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,11 +35,12 @@ Route::view('/', 'pages.vitrine.index')->name('home');
 Route::redirect('/index', '/');
 
 Route::view('/presentation', 'pages.vitrine.presentation')->name('presentation');
-Route::view('/catalogue', 'pages.vitrine.catalogue')->name('catalogue');
-Route::view('/miel', 'pages.vitrine.miel')->name('miel');
+Route::get('/catalogue', [ProduitController::class, 'catalogue'])->name('catalogue');
+Route::get('/miel', [ProduitController::class, 'miel'])->name('miel');
 Route::view('/contact', 'pages.vitrine.contact')->name('contact');
-Route::view('/article-prevention', 'pages.vitrine.article-prevention')->name('article-prevention');
-Route::view('/sensibilisation', 'pages.vitrine.sensibilisation')->name('sensibilisation');
+Route::get('/article-prevention', [PublicationController::class, 'articlePrevention'])->name('article-prevention');
+Route::get('/sensibilisation', [PublicationController::class, 'index'])->name('sensibilisation');
+Route::get('/sensibilisation/{publication:slug}', [PublicationController::class, 'show'])->name('publication.show');
 Route::view('/mentions-legales', 'pages.vitrine.mentions-legales')->name('mentions-legales');
 Route::view('/confidentialite', 'pages.vitrine.confidentialite')->name('confidentialite');
 Route::view('/conditions-utilisation', 'pages.vitrine.conditions')->name('conditions');
@@ -68,21 +78,44 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::delete('/profil', [ProfilController::class, 'destroy'])->middleware('throttle:5,1')->name('profil.destroy');
     Route::view('/mes-commandes', 'pages.client.mes-commandes')->name('mes-commandes');
-    Route::view('/mes-demandes', 'pages.client.mes-demandes')->name('mes-demandes');
-    Route::view('/messagerie', 'pages.client.messagerie')->name('messagerie');
+    // Demandes (ordonnance / disponibilité d'un produit)
+    Route::get('/mes-demandes', [DemandesController::class, 'index'])->name('mes-demandes');
+    Route::post('/mes-demandes', [DemandesController::class, 'store'])->middleware('throttle:10,60')->name('mes-demandes.store');
+    Route::delete('/mes-demandes/{demande}', [DemandesController::class, 'destroy'])->whereNumber('demande')->name('mes-demandes.destroy');
+    Route::redirect('/messagerie', '/mes-demandes')->name('messagerie');
 });
 
 // ---------- Espace professionnel : administratrice et employés ----------
 Route::middleware(['auth', 'role:admin,employe'])->group(function () {
-    Route::view('/file-pro', 'pages.professionnel.file-pro')->name('file-pro');
-    Route::view('/detail-pro', 'pages.professionnel.detail-pro')->name('detail-pro');
-    Route::view('/notifications-pro', 'pages.professionnel.notifications-pro')->name('notifications-pro');
-    Route::view('/transmission-pro', 'pages.professionnel.transmission-pro')->name('transmission-pro');
+    // Mon planning : chaque membre du personnel gère ses propres tâches de la semaine
+    Route::get('/mon-planning', [PlanningController::class, 'index'])->name('mon-planning');
+    Route::post('/mon-planning', [PlanningController::class, 'store'])->name('planning.store');
+    Route::put('/mon-planning/{tache}', [PlanningController::class, 'update'])->whereNumber('tache')->name('planning.update');
+    Route::put('/mon-planning/{tache}/terminer', [PlanningController::class, 'terminer'])->whereNumber('tache')->name('planning.terminer');
+    Route::delete('/mon-planning/{tache}', [PlanningController::class, 'destroy'])->whereNumber('tache')->name('planning.destroy');
+
+    // Planning de l'équipe : administratrice, ou poste de direction pour les postes qui lui sont accordés (contrôlé dans le contrôleur)
+    Route::get('/planning-equipe', [PlanningEquipeController::class, 'index'])->name('planning-equipe');
+});
+
+// ---------- Demandes des clients : accès « répondre aux demandes » ----------
+Route::middleware(['auth', 'permission:demandes.repondre'])->group(function () {
+    Route::get('/file-pro', [DemandesProController::class, 'index'])->name('file-pro');
+    Route::get('/file-pro/alertes', [DemandesProController::class, 'alertes'])->middleware('throttle:60,1')->name('demandes.alertes');
+    Route::get('/file-pro/{demande}', [DemandesProController::class, 'show'])->whereNumber('demande')->name('demandes.show');
+    Route::post('/file-pro/{demande}/prendre', [DemandesProController::class, 'prendre'])->whereNumber('demande')->name('demandes.prendre');
+    Route::post('/file-pro/{demande}/liberer', [DemandesProController::class, 'liberer'])->whereNumber('demande')->name('demandes.liberer');
+    Route::post('/file-pro/{demande}/repondre', [DemandesProController::class, 'repondre'])->whereNumber('demande')->name('demandes.repondre');
+    Route::get('/file-pro/{demande}/ordonnance', [DemandesProController::class, 'ordonnance'])->whereNumber('demande')->name('demandes.ordonnance');
+
+    // Anciennes pages de démonstration : renvoient vers la vraie file
+    Route::redirect('/detail-pro', '/file-pro')->name('detail-pro');
+    Route::redirect('/notifications-pro', '/file-pro')->name('notifications-pro');
 });
 
 // ---------- Gestion : administratrice seulement ----------
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::view('/admin', 'pages.admin.admin')->name('admin');
+    Route::get('/admin', [DashboardController::class, 'index'])->name('admin');
 
     // Comptes du personnel (création, rôles, accès, désactivation, suppression, mots de passe)
     Route::get('/admin-comptes', [ComptesController::class, 'index'])->name('admin-comptes');
@@ -100,6 +133,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin-postes/{poste}', [PostesController::class, 'update'])->name('postes.update');
     Route::delete('/admin-postes/{poste}', [PostesController::class, 'destroy'])->name('postes.destroy');
 
+    // Vérification des tâches du personnel (administratrice seulement)
+    Route::put('/planning-equipe/{tache}/verifier', [PlanningEquipeController::class, 'verifier'])->whereNumber('tache')->name('planning.verifier');
+
     // Clients : consultation réduite, suspension / réactivation seulement
     Route::get('/admin-clients', [ClientsController::class, 'index'])->name('admin-clients');
     Route::put('/admin-clients/{user}/suspendre', [ClientsController::class, 'suspendre'])->name('clients.suspendre');
@@ -115,8 +151,24 @@ Route::middleware(['auth', 'permission:horaires.gerer'])->group(function () {
     Route::put('/admin-planning/gardes/{garde}', [HoraireGardeController::class, 'updateGarde'])->name('gardes.update');
     Route::delete('/admin-planning/gardes/{garde}', [HoraireGardeController::class, 'destroyGarde'])->name('gardes.destroy');
 });
-Route::view('/admin-publications', 'pages.admin.admin-publications')->middleware(['auth', 'permission:publications.gerer'])->name('admin-publications');
-Route::view('/admin-catalogue', 'pages.admin.admin-catalogue')->middleware(['auth', 'permission:catalogue.gerer'])->name('admin-catalogue');
+Route::middleware(['auth', 'permission:publications.gerer'])->group(function () {
+    Route::get('/admin-publications', [AdminPublicationsController::class, 'index'])->name('admin-publications');
+    Route::get('/admin-publications/nouvelle', [AdminPublicationsController::class, 'create'])->name('publications.create');
+    Route::post('/admin-publications', [AdminPublicationsController::class, 'store'])->middleware('throttle:30,1')->name('publications.store');
+    Route::get('/admin-publications/{publication}/modifier', [AdminPublicationsController::class, 'edit'])->name('publications.edit');
+    Route::put('/admin-publications/{publication}', [AdminPublicationsController::class, 'update'])->middleware('throttle:30,1')->name('publications.update');
+    Route::put('/admin-publications/{publication}/publier', [AdminPublicationsController::class, 'publier'])->middleware('throttle:30,1')->name('publications.publier');
+    Route::put('/admin-publications/{publication}/retirer', [AdminPublicationsController::class, 'retirer'])->middleware('throttle:30,1')->name('publications.retirer');
+    Route::put('/admin-publications/{publication}/brouillon', [AdminPublicationsController::class, 'brouillon'])->middleware('throttle:30,1')->name('publications.brouillon');
+    Route::delete('/admin-publications/{publication}', [AdminPublicationsController::class, 'destroy'])->middleware('throttle:30,1')->name('publications.destroy');
+});
+Route::middleware(['auth', 'permission:catalogue.gerer'])->group(function () {
+    Route::get('/admin-catalogue', [AdminCatalogueController::class, 'index'])->name('admin-catalogue');
+    Route::post('/admin-catalogue/produits', [AdminCatalogueController::class, 'store'])->middleware('throttle:30,1')->name('produits.store');
+    Route::put('/admin-catalogue/produits/{produit}', [AdminCatalogueController::class, 'update'])->whereNumber('produit')->middleware('throttle:30,1')->name('produits.update');
+    Route::put('/admin-catalogue/produits/{produit}/visibilite', [AdminCatalogueController::class, 'visibilite'])->whereNumber('produit')->middleware('throttle:30,1')->name('produits.visibilite');
+    Route::delete('/admin-catalogue/produits/{produit}', [AdminCatalogueController::class, 'destroy'])->whereNumber('produit')->middleware('throttle:30,1')->name('produits.destroy');
+});
 Route::get('/journal-actions', [JournalController::class, 'index'])->middleware(['auth', 'permission:journal.voir'])->name('journal-actions');
 
 // ---------- Erreurs et anciennes adresses ----------

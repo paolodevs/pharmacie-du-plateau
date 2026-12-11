@@ -5,6 +5,14 @@
     ressources de prévention.')
 
 @section('content')
+    @php
+        $prochaineGardeResume = 'Aucune garde programmée';
+        if ($prochaineGarde) {
+            $libelleGarde = $prochaineGarde['enCours'] ? 'Garde en cours' : 'Prochaine garde';
+            $prochaineGardeResume = $libelleGarde.' : du '.$prochaineGarde['debut']->locale('fr')->isoFormat('D MMMM YYYY')
+                .' au '.$prochaineGarde['fin']->locale('fr')->isoFormat('D MMMM YYYY');
+        }
+    @endphp
     @verbatim
         <main id="main-content" data-page="home">
             <section class="story-track" data-story-track aria-label="Récit de la pharmacie en quatre temps">
@@ -25,9 +33,7 @@
                                                 <path d="M4 12h15m-6-6 6 6-6 6" />
                                             </svg></a><a class="button button-secondary" @endverbatim href="{{ route('horaires') }}"@verbatim
                                             data-transition>Voir les horaires</a></div>
-                                    <div class="station-status"><span
-                                            class="chip chip-dark">Prochaine garde : <span data-next-duty>[à
-                                                confirmer]</span></span></div>
+                                    <div class="station-status"><span class="chip chip-dark">@endverbatim{{ $prochaineGardeResume }}@verbatim</span></div>
                                 </div>
                             </div>
                             <span class="hero-side-note">Une pharmacie au cœur du vivant</span>
@@ -89,9 +95,7 @@
                                     <h2 class="display-title" data-split-title>Les informations utiles, en un lieu</h2>
                                     <p class="lead">Des accès directs aux coordonnées et aux repères du quotidien. Les
                                         données restent à confirmer.</p>
-                                    <div class="station-status"><span
-                                            class="chip chip-dark">Prochaine garde : <span data-next-duty>[à
-                                                confirmer]</span></span></div>
+                                    <div class="station-status"><span class="chip chip-dark">@endverbatim{{ $prochaineGardeResume }}@verbatim</span></div>
                                 </div>
                                 <div class="glass-card"><span class="eyebrow">Accès rapides</span>
                                     <div class="quick-links"><a class="quick-link" @endverbatim href="{{ route('contact') }}#telephone"@verbatim
@@ -137,17 +141,10 @@
                                     <path d="M5 19c2-4 6-7 11-10" />
                                 </svg></span>
                             <h3>Horaires & garde</h3>
-                            <p>Planning hebdomadaire, calendrier de garde et date de mise à jour — informations à confirmer.</p>
+                            <p>@endverbatim{{ $horairesResume }}@verbatim</p>
                             <span class="card-footer"><span>Explorer</span><span aria-hidden="true">↗</span></span>
-<<<<<<< Updated upstream
                         </a><a class="surface-card reveal" @endverbatim href="{{ route('sensibilisation') }}"@verbatim data-transition data-tilt
-                            data-cursor-label><img class="card-image"
-                                src="/manus-storage/async-images/SwPk66Db0gi2QLQ1Q1i4Rx/image-3.webp"
-                                alt="Illustration botanique décorative" loading="lazy">
-=======
-                        </a><a class="surface-card reveal" href="sensibilisation.html" data-transition data-tilt
                             data-cursor-label>
->>>>>>> Stashed changes
                             <span class="card-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                                     stroke-linecap="round" stroke-linejoin="round">

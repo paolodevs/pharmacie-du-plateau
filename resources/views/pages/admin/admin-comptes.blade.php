@@ -147,7 +147,8 @@
                   <form method="POST" action="{{ route('comptes.mot-de-passe', $c) }}" class="adm-inline" style="margin-top:8px">
                     @csrf
                     @method('PUT')
-                    <input class="filter-control" type="text" name="password" minlength="12" required autocomplete="off" placeholder="12 caractères minimum" aria-label="Nouveau mot de passe de {{ $c->name }}">
+                    <input id="mdp-provisoire-{{ $c->id }}" class="filter-control" type="password" name="password" minlength="12" required autocomplete="new-password" placeholder="12 caractères minimum" aria-label="Nouveau mot de passe de {{ $c->name }}">
+                    <label class="small"><input type="checkbox" data-toggle-password="mdp-provisoire-{{ $c->id }}"> Afficher le mot de passe</label>
                     <button class="button button-small button-secondary" type="submit">Enregistrer</button>
                   </form>
                 </details>
@@ -169,8 +170,9 @@
   @endif
 @endif
 
-<form class="form-panel" method="POST" action="{{ route('comptes.store') }}" style="margin-top:28px" autocomplete="off">
+<form class="form-panel" method="POST" action="{{ route('comptes.store') }}" style="margin-top:28px" autocomplete="off" data-creation-form>
   @csrf
+  <input type="hidden" name="permissions_form" value="1">
   <h3>Créer un compte du personnel</h3>
   <p class="muted">Choisissez un mot de passe provisoire et transmettez-le de vive voix. Il ne sera jamais affiché ni enregistré en clair.</p>
   <div class="field-grid">
@@ -187,22 +189,32 @@
     </div>
     <div class="field">
       <label for="nc-poste">Poste (employé(e))</label>
-      <select id="nc-poste" name="poste_id">
+      <select id="nc-poste" name="poste_id" data-poste-select>
         <option value="">— aucun —</option>
         @foreach ($postes as $poste)
-          <option value="{{ $poste->id }}" @selected((string) old('poste_id') === (string) $poste->id)>{{ $poste->nom }}</option>
+          <option value="{{ $poste->id }}" data-permissions="{{ json_encode($poste->permissions ?? []) }}" data-direction="{{ $poste->direction ? '1' : '0' }}" @selected((string) old('poste_id') === (string) $poste->id)>{{ $poste->nom }}</option>
         @endforeach
       </select>
     </div>
-    <div class="field"><label for="nc-mdp">Mot de passe provisoire</label><input id="nc-mdp" type="text" name="password" minlength="12" required autocomplete="off" placeholder="12 caractères minimum"></div>
+    <div class="field"><label for="nc-mdp">Mot de passe provisoire</label><input id="nc-mdp" type="password" name="password" minlength="12" required autocomplete="new-password" placeholder="12 caractères minimum"></div>
   </div>
-  <p class="small muted">Les accès de départ sont ceux du poste choisi ; vous pourrez les ajuster ensuite avec « Poste et accès ».</p>
+  <label class="small"><input type="checkbox" data-toggle-password="nc-mdp"> Afficher le mot de passe</label>
+  <fieldset style="border:0;padding:0;margin:14px 0">
+    <legend><strong>Accès de cette personne</strong></legend>
+    <p class="small muted">Choisir un poste coche d’office ses accès habituels ; vous pouvez ensuite en cocher ou décocher. Les plannings consultables se règlent après la création (« Poste et accès »).</p>
+    @foreach ($catalogue as $cle => [$libelle, $explication])
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0">
+        <input type="checkbox" name="permissions[]" value="{{ $cle }}" @checked(in_array($cle, old('permissions', old('permissions_form') ? [] : \App\Support\Permissions::defautEmploye()), true))>
+        <span><strong>{{ $libelle }}</strong><br><span class="small muted">{{ $explication }}</span></span>
+      </label>
+    @endforeach
+  </fieldset>
   <button class="button" type="submit">Créer le compte</button>
 </form>
 
 <script>
   // Quand on change de poste, on coche les accès habituels de ce poste (modifiables avant d'enregistrer).
-  document.querySelectorAll('[data-acces-form]').forEach(function (form) {
+  document.querySelectorAll('[data-acces-form], [data-creation-form]').forEach(function (form) {
     var select = form.querySelector('[data-poste-select]');
     select.addEventListener('change', function () {
       var option = select.options[select.selectedIndex];
@@ -210,9 +222,17 @@
       if (section) { section.hidden = option.dataset.direction !== '1'; }
       if (!option.value) { return; }
       var accordes = JSON.parse(option.dataset.permissions || '[]');
-      form.querySelectorAll('input[type=checkbox]').forEach(function (box) {
+      form.querySelectorAll('input[name="permissions[]"]').forEach(function (box) {
         box.checked = accordes.indexOf(box.value) !== -1;
       });
+    });
+  });
+
+  document.querySelectorAll('[data-toggle-password]').forEach(function (caseAffichage) {
+    var champ = document.getElementById(caseAffichage.dataset.togglePassword);
+    if (!champ) { return; }
+    caseAffichage.addEventListener('change', function () {
+      champ.type = caseAffichage.checked ? 'text' : 'password';
     });
   });
 </script>

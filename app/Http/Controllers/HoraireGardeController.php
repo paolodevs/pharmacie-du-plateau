@@ -73,7 +73,16 @@ class HoraireGardeController extends Controller
         $data = $request->validate([
             'debut' => ['required', 'date'],
             'nombre' => ['required', 'integer', 'min:1', 'max:26'],
+            // Fréquence modifiable à chaque génération (par défaut : une garde de 7 jours toutes les 3 semaines).
+            'intervalle_semaines' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'duree_jours' => ['nullable', 'integer', 'min:1', 'max:14'],
         ], [
+            'intervalle_semaines.integer' => 'L’intervalle doit être un nombre de semaines (entier).',
+            'intervalle_semaines.min' => 'L’intervalle est d’au moins 1 semaine.',
+            'intervalle_semaines.max' => 'L’intervalle est de 12 semaines au maximum.',
+            'duree_jours.integer' => 'La durée doit être un nombre de jours (entier).',
+            'duree_jours.min' => 'Une garde dure au moins 1 jour.',
+            'duree_jours.max' => 'Une garde dure 14 jours au maximum.',
             'debut.required' => 'Indiquez le premier jour de garde.',
             'debut.date' => 'Le premier jour de garde n’est pas une date valide.',
             'nombre.required' => 'Indiquez le nombre de gardes.',
@@ -82,14 +91,23 @@ class HoraireGardeController extends Controller
             'nombre.max' => 'Vous pouvez créer 26 gardes au maximum à la fois.',
         ]);
 
+        $intervalle = (int) ($data['intervalle_semaines'] ?? 3);
+        $duree = (int) ($data['duree_jours'] ?? 7);
+
+        if ($duree > $intervalle * 7) {
+            throw ValidationException::withMessages([
+                'duree_jours' => 'La durée d’une garde ne peut pas dépasser l’intervalle entre deux gardes ('.($intervalle * 7).' jours).',
+            ]);
+        }
+
         $depart = Carbon::parse($data['debut']);
         $crees = 0;
 
         // Tout ou rien : si une écriture échoue, aucune garde de la série n'est enregistrée.
-        DB::transaction(function () use ($data, $depart, &$crees) {
+        DB::transaction(function () use ($data, $depart, $intervalle, $duree, &$crees) {
             for ($i = 0; $i < $data['nombre']; $i++) {
-                $debut = $depart->copy()->addWeeks(3 * $i);
-                $fin = $debut->copy()->addDays(6);
+                $debut = $depart->copy()->addWeeks($intervalle * $i);
+                $fin = $debut->copy()->addDays($duree - 1);
 
                 // Une période qui en chevauche une déjà enregistrée est ignorée.
                 if (! $this->chevauche($debut->toDateString(), $fin->toDateString())) {
@@ -98,7 +116,7 @@ class HoraireGardeController extends Controller
                 }
             }
 
-            JournalAction::enregistrer('gardes.generees', null, ['crees' => $crees, 'premier_jour' => $depart->toDateString()]);
+            JournalAction::enregistrer('gardes.generees', null, ['crees' => $crees, 'premier_jour' => $depart->toDateString(), 'intervalle_semaines' => $intervalle, 'duree_jours' => $duree]);
         });
 
         return back()->with('status', $crees.' garde(s) créée(s).');
@@ -124,6 +142,7 @@ class HoraireGardeController extends Controller
 
             if (! is_array($ligne)) {
                 $erreurs["horaires.$jour"] = "Les horaires du $nom sont manquants.";
+
                 continue;
             }
 
@@ -131,6 +150,7 @@ class HoraireGardeController extends Controller
 
             if (! $ouvert) {
                 $lignes[$jour] = ['ouvert' => false, 'ouverture' => null, 'fermeture' => null];
+
                 continue;
             }
 

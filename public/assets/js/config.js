@@ -17,11 +17,11 @@ window.SITE_CONFIG = Object.freeze({
     greenDeep: "#14532d"
   },
   assets: {
-    hero: "/manus-storage/async-images/SwPk66Db0gi2QLQ1Q1i4Rx/image-1.webp",
-    botanique: "/manus-storage/async-images/SwPk66Db0gi2QLQ1Q1i4Rx/image-2.webp",
-    prevention: "/manus-storage/async-images/SwPk66Db0gi2QLQ1Q1i4Rx/image-3.webp",
-    services: "/manus-storage/async-images/SwPk66Db0gi2QLQ1Q1i4Rx/image-4.webp",
-    foliageCutout: "/manus-storage/async-images/0hASgKhlGCwmG1VvjPVbsO/image-1.webp",
+    hero: "/assets/images/Logo-Pharmacie.png",
+    botanique: "/assets/images/banner1.avif",
+    prevention: "/assets/images/sensibilisation-hero.jpg",
+    services: "/assets/images/pharmacie/facade-vue-large.jpg",
+    foliageCutout: "/assets/images/banner2.avif",
     honeyProductPhoto: null
   },
   contact: {
@@ -43,10 +43,5 @@ window.SITE_CONFIG = Object.freeze({
     formats: "[à confirmer]",
     prices: "[à confirmer]",
     pickupAndPayment: "[à confirmer]"
-  },
-  uploadDemo: {
-    allowedMimeTypes: ["application/pdf", "image/jpeg", "image/png"],
-    maxBytes: 10 * 1024 * 1024,
-    disclosure: "Règles de démonstration uniquement — types et limite de taille à confirmer par la pharmacie. Aucun fichier n'est transmis ni enregistré."
   }
 });

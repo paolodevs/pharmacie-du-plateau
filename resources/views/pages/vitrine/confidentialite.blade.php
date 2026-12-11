@@ -10,7 +10,7 @@
     <div class="container">
       <span class="eyebrow reveal">Vie privée</span>
       <h1 class="display-title page-title" data-split-title>Confidentialité & données</h1>
-      <p class="lead reveal">Nous enregistrons le strict nécessaire pour gérer votre compte. Aucune donnée de santé n’est demandée par ce site.</p>
+      <p class="lead reveal">Nous enregistrons les informations nécessaires à la gestion de votre compte et de vos demandes. L’envoi d’une ordonnance reste facultatif.</p>
     </div>
   </section>
   <nav class="breadcrumbs page-hero-breadcrumb" aria-label="Fil d’Ariane"><div class="container"><a @endverbatim href="{{ route('home') }}"@verbatim data-transition>Accueil</a><span aria-hidden="true">/</span><span>Vie privée</span></div></nav>
@@ -25,7 +25,7 @@
       <p>Ces données servent uniquement à vous identifier, à protéger l’accès à votre espace et à vous contacter au sujet de votre compte. Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
 
       <h2>Données de santé et ordonnances</h2>
-      <p>Ne saisissez aucune information de santé dans les champs du site, ni dans vos messages. Aucun médicament n’est vendu à distance. L’envoi d’ordonnance en ligne n’est pas disponible : n’envoyez aucune ordonnance par ce site. Pour toute question de santé, adressez-vous directement à la pharmacie.</p>
+      <p>Lors d’une demande adressée à la pharmacie, vous pouvez joindre une ordonnance si cela est nécessaire ; cette pièce jointe est facultative. Vous pouvez également décrire les produits recherchés dans le formulaire sans joindre de document. Évitez de communiquer dans les messages toute autre information médicale qui n’est pas nécessaire à votre demande. Aucun médicament n’est vendu à distance et le site ne permet ni paiement en ligne ni livraison de médicaments. Pour toute question de santé, adressez-vous directement à la pharmacie.</p>
 
       <h2>Cookies et stockage dans votre navigateur</h2>
       <p>Le site utilise uniquement des éléments techniques indispensables ou de confort :</p>
@@ -45,11 +45,7 @@
       <p>Pour la sécurité et la traçabilité de la pharmacie (par exemple en cas de litige sur une commande ou une demande), votre nom, votre adresse e-mail et l’historique de vos commandes et demandes sont conservés à l’écart pendant une durée limitée après la suppression du compte. Cette durée est de [à confirmer par la pharmacie] ans. Ces informations ne servent plus à vous connecter et ne sont consultées que si cela est nécessaire. Passé ce délai, votre nom et votre adresse e-mail sont effacés de ces archives. Vous pouvez ensuite créer un nouveau compte avec la même adresse e-mail.</p>
 
       <h2>Vos droits</h2>
-<<<<<<< Updated upstream
-      <p>Vous pouvez modifier votre nom et votre adresse e-mail et supprimer votre compte vous-même depuis « Mon profil ». Pour toute autre demande (consulter ou faire corriger les données conservées), adressez votre demande à la pharmacie, par téléphone au 01 95 13 25 30 ou au 01 64 05 04 05 , en vous identifiant. Nous répondrons dans un délai raisonnable.</p>
-=======
-      <p>Vous pouvez demander à consulter, corriger ou supprimer les données de votre compte. Adressez votre demande à la pharmacie, par téléphone au 01 64 05 04 05 ou au 01 95 13 25 30, en vous identifiant. Nous répondrons dans un délai raisonnable.</p>
->>>>>>> Stashed changes
+      <p>Vous pouvez modifier votre nom et votre adresse e-mail et supprimer votre compte depuis « Mon profil ». Pour toute autre demande (consulter ou faire corriger les données conservées), adressez-vous à la pharmacie, par téléphone au 01 64 05 04 05 (numéro principal) ou au 01 95 13 25 30, en vous identifiant. Nous répondrons dans un délai raisonnable.</p>
 
       <h2>Évolutions de cette page</h2>
       <p>Cette page est mise à jour lorsque le site enregistre de nouvelles données. Dernière mise à jour : [à confirmer].</p>

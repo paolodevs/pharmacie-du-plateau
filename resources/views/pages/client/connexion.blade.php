@@ -11,7 +11,7 @@
       <div class="breadcrumbs"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Connexion</span></div>
       <span class="eyebrow reveal">Espace client</span>
       <h1 class="display-title page-title" data-split-title>Connexion</h1>
-      <p class="lead reveal">Accédez à votre espace pour suivre vos commandes et vos demandes.</p>
+      <p class="lead reveal">Accédez à votre espace pour suivre vos demandes.</p>
     </div>
   </section>
   <section class="section">

@@ -14,5 +14,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(HoraireSeeder::class);
         $this->call(PosteSeeder::class);
+        $this->call(PublicationSeeder::class);
+        $this->call(ProduitSeeder::class);
     }
 }

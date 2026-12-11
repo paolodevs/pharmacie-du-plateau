@@ -28,6 +28,20 @@ class HorairesGardesTest extends TestCase
         return $jours;
     }
 
+    private function enregistrerSemaineType(): void
+    {
+        foreach (range(1, 6) as $jour) {
+            Horaire::create([
+                'jour' => $jour,
+                'ouvert' => true,
+                'ouverture' => '08:00',
+                'fermeture' => '22:00',
+            ]);
+        }
+
+        Horaire::create(['jour' => 7, 'ouvert' => false]);
+    }
+
     public function test_l_admin_cree_une_garde_et_l_action_est_journalisee(): void
     {
         $admin = $this->admin();
@@ -71,6 +85,33 @@ class HorairesGardesTest extends TestCase
 
         // la première période existe déjà : 2 nouvelles gardes seulement (3 semaines d'écart)
         $this->assertDatabaseCount('gardes', 3);
+    }
+
+    public function test_la_generation_utilise_l_intervalle_et_la_duree_personnalises(): void
+    {
+        $this->actingAs($this->admin())
+            ->post(route('gardes.generer'), [
+                'debut' => '2027-01-04',
+                'nombre' => 3,
+                'intervalle_semaines' => 2,
+                'duree_jours' => 4,
+            ])
+            ->assertSessionHas('status', '3 garde(s) créée(s).');
+
+        $periodes = Garde::query()
+            ->orderBy('debut')
+            ->get()
+            ->map(static fn (Garde $garde): array => [
+                $garde->debut->format('Y-m-d'),
+                $garde->fin->format('Y-m-d'),
+            ])
+            ->all();
+
+        $this->assertSame([
+            ['2027-01-04', '2027-01-07'],
+            ['2027-01-18', '2027-01-21'],
+            ['2027-02-01', '2027-02-04'],
+        ], $periodes);
     }
 
     public function test_l_admin_modifie_les_horaires(): void
@@ -117,5 +158,65 @@ class HorairesGardesTest extends TestCase
     public function test_la_page_publique_des_horaires_reste_accessible_a_tous(): void
     {
         $this->get('/horaires')->assertOk();
+    }
+
+    public function test_le_resume_regroupe_les_jours_consecutifs_aux_memes_heures(): void
+    {
+        $this->enregistrerSemaineType();
+
+        $this->assertSame('Lun–Sam : 8 h – 22 h · Dim : fermé', Horaire::resume());
+    }
+
+    public function test_le_pied_de_page_reflete_les_horaires_enregistres(): void
+    {
+        $this->enregistrerSemaineType();
+        $this->get(route('home'))->assertOk()->assertSee('Lun–Sam : 8 h – 22 h · Dim : fermé');
+
+        Horaire::where('jour', 2)->firstOrFail()->update(['ouverture' => '09:00']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Lun : 8 h – 22 h · Mar : 9 h – 22 h · Mer–Sam : 8 h – 22 h · Dim : fermé');
+    }
+
+    public function test_le_resume_indique_les_horaires_a_venir_si_la_table_est_vide(): void
+    {
+        $this->assertSame('Horaires à venir', Horaire::resume());
+        $this->get(route('home'))->assertOk()->assertSee('Horaires à venir');
+    }
+
+    public function test_l_accueil_affiche_une_garde_en_cours(): void
+    {
+        $aujourdhui = today();
+        $debut = $aujourdhui->copy()->subDay();
+        $fin = $aujourdhui->copy()->addDay();
+        Garde::create(['debut' => $debut, 'fin' => $fin]);
+
+        $attendu = 'Garde en cours : du '.$debut->locale('fr')->isoFormat('D MMMM YYYY')
+            .' au '.$fin->locale('fr')->isoFormat('D MMMM YYYY');
+
+        $this->get(route('home'))->assertOk()->assertSee($attendu);
+    }
+
+    public function test_l_accueil_affiche_la_prochaine_garde_a_venir_et_ignore_les_gardes_expirees(): void
+    {
+        $aujourdhui = today();
+        Garde::create([
+            'debut' => $aujourdhui->copy()->subDays(10),
+            'fin' => $aujourdhui->copy()->subDays(4),
+        ]);
+        $debut = $aujourdhui->copy()->addDays(3);
+        $fin = $aujourdhui->copy()->addDays(9);
+        Garde::create(['debut' => $debut, 'fin' => $fin]);
+
+        $attendu = 'Prochaine garde : du '.$debut->locale('fr')->isoFormat('D MMMM YYYY')
+            .' au '.$fin->locale('fr')->isoFormat('D MMMM YYYY');
+
+        $this->get(route('home'))->assertOk()->assertSee($attendu);
+    }
+
+    public function test_l_accueil_indique_quand_aucune_garde_n_est_enregistree(): void
+    {
+        $this->get(route('home'))->assertOk()->assertSee('Aucune garde programmée');
     }
 }

@@ -29,11 +29,23 @@ class JournalAction extends Model
         'compte.mot_de_passe_oublie' => 'Mot de passe réinitialisé (lien par e-mail)',
         'compte.supprime' => 'Compte du personnel supprimé',
         'compte.acces_modifies' => 'Poste ou accès modifiés',
+        'demande.prise' => 'Demande prise en charge',
+        'demande.liberee' => 'Demande libérée',
+        'demande.traitee' => 'Demande traitée (ordonnance supprimée)',
+        'planning.verifiee' => 'Tâche de planning vérifiée',
         'poste.cree' => 'Poste créé',
         'poste.modifie' => 'Poste modifié',
         'poste.supprime' => 'Poste supprimé',
         'client.suspendu' => 'Compte client suspendu',
         'client.reactive' => 'Compte client réactivé',
+        'publication.creee' => 'Publication créée',
+        'publication.modifiee' => 'Publication modifiée',
+        'publication.publiee' => 'Publication publiée',
+        'publication.retiree' => 'Publication retirée',
+        'publication.supprimee' => 'Publication supprimée',
+        'produit.cree' => 'Produit créé',
+        'produit.modifie' => 'Produit modifié',
+        'produit.supprime' => 'Produit supprimé',
     ];
 
     public function user(): BelongsTo
@@ -54,7 +66,7 @@ class JournalAction extends Model
     {
         return static::create([
             'user_id' => auth()->id(),
-            'auteur' => auth()->user() ? auth()->user()->name.' ('.auth()->user()->email.')' : null,
+            'auteur' => auth()->user()?->name,
             'action' => $action,
             'cible_type' => $cible ? class_basename($cible) : null,
             'cible_id' => $cible?->getKey(),

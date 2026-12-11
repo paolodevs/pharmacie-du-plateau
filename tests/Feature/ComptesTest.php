@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\JournalAction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -131,7 +132,7 @@ class ComptesTest extends TestCase
         $this->assertTrue(Hash::check('nouveaumotdepasse12', $employe->fresh()->password));
         $this->assertDatabaseHas('journal_actions', ['action' => 'compte.mot_de_passe_reinitialise', 'cible_id' => $employe->id]);
         // le mot de passe ne doit apparaître nulle part dans le journal
-        $this->assertStringNotContainsString('nouveaumotdepasse12', json_encode(\App\Models\JournalAction::all()->toArray()));
+        $this->assertStringNotContainsString('nouveaumotdepasse12', json_encode(JournalAction::all()->toArray()));
 
         $this->actingAs($admin)
             ->put(route('comptes.mot-de-passe', $employe), ['password' => 'court'])
@@ -193,7 +194,7 @@ class ComptesTest extends TestCase
         $this->assertDatabaseHas('journal_actions', ['action' => 'compte.supprime', 'user_id' => $admin->id]);
     }
 
-    public function test_le_journal_garde_le_nom_de_l_auteur_supprime(): void
+    public function test_le_journal_garde_le_nom_sans_e_mail_de_l_auteur_supprime(): void
     {
         $admin = $this->admin();
         $employe = User::factory()->employe()->create(['name' => 'Marie Vendeuse', 'email' => 'marie@example.com']);
@@ -206,8 +207,13 @@ class ComptesTest extends TestCase
         $this->actingAs($admin)->put(route('comptes.desactiver', $employe));
         $this->actingAs($admin)->delete(route('comptes.supprimer', $employe));
 
-        $this->assertDatabaseHas('journal_actions', ['action' => 'connexion', 'user_id' => null, 'auteur' => 'Marie Vendeuse (marie@example.com)']);
-        $this->actingAs($admin)->get(route('journal-actions'))->assertOk()->assertSee('Marie Vendeuse (marie@example.com)');
+        $this->assertDatabaseHas('journal_actions', ['action' => 'connexion', 'user_id' => null, 'auteur' => 'Marie Vendeuse']);
+        $this->assertDatabaseHas('journal_actions', [
+            'action' => 'compte.supprime',
+            'details' => json_encode(['nom' => 'Marie Vendeuse', 'role' => 'employe']),
+        ]);
+        $this->assertStringNotContainsString('marie@example.com', json_encode(JournalAction::all()->toArray()));
+        $this->actingAs($admin)->get(route('journal-actions'))->assertOk()->assertSee('Marie Vendeuse')->assertDontSee('marie@example.com');
     }
 
     public function test_l_admin_ne_peut_pas_se_supprimer_et_seul_l_admin_supprime(): void

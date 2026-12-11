@@ -13,6 +13,10 @@
       <a href="{{ route('sensibilisation') }}" data-transition>Sensibilisation</a>
 @auth
   <a class="nav-login" href="{{ route('espace-client') }}" data-transition>Mon espace</a>
+  @if (auth()->user()->estPersonnel())
+  <a href="{{ route('mon-planning') }}" data-transition>Mon planning</a>
+  @if (auth()->user()->aPermission('demandes.repondre'))<a href="{{ route('file-pro') }}" data-transition>Demandes</a>@endif
+  @endif
   @if (auth()->user()->accueilGestion())
   <a href="{{ route(auth()->user()->accueilGestion()) }}" data-transition>Gestion</a>
   @endif

@@ -37,7 +37,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <nav class="adm-crumbs" aria-label="Fil d’Ariane">
-          <a href="{{ route('admin') }}">Gestion</a>
+          <a href="{{ route(auth()->user()->accueilGestion() ?? 'home') }}">Gestion</a>
           @hasSection('crumb')
             <span aria-hidden="true">/</span>
             <span aria-current="page">@yield('crumb')</span>
@@ -72,5 +72,6 @@
   </div>
 
   <div id="site-toast" class="site-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  @include('partials.alerte-demandes')
 </body>
 </html>

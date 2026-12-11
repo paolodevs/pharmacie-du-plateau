@@ -16,8 +16,17 @@ class EnsurePermission
     {
         $user = $request->user();
 
+        if (! $user) {
+            abort_unless($request->expectsJson(), 403);
+            abort(401);
+        }
+
         abort_unless(
-            $user && $user->actif && $user->estPersonnel() && collect($permissions)->every(fn ($p) => $user->aPermission($p)),
+            $user->actif
+            && $user->estPersonnel()
+            && collect($permissions)->every(
+                fn ($permission) => $user->aPermission($permission)
+            ),
             403
         );
 

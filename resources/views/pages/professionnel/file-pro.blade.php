@@ -1,11 +1,84 @@
 @extends('layouts.app')
 
-@section('title', 'File centralisée · Pharmacie du Plateau')
-@section('description', 'Vue centralisée prévue des demandes et commandes, avec filtres et prise en charge d’un élément.')
+@section('title', 'Demandes à traiter · Pharmacie du Plateau')
+@section('description', 'File des demandes des clients : ordonnances et disponibilité de produits.')
 @section('robots', 'noindex, nofollow')
 
 @section('content')
-@verbatim
-<main id="main-content" data-page="file-pro"><section class="page-hero"><div class="container"><div class="breadcrumbs"><a @endverbatim href="{{ route('home') }}"@verbatim data-transition>Accueil</a><span aria-hidden="true">/</span><span>Espace professionnel · démonstration</span></div><span class="eyebrow reveal">Espace professionnel · démonstration</span><h1 class="display-title page-title" data-split-title>File centralisée</h1><p class="lead reveal">Vue centralisée prévue des demandes et commandes, avec filtres et prise en charge d’un élément.</p></div></section><section class="section"><div class="container"><div class="dashboard-top" style="margin-top:24px"><div><h2 style="font-size:1.8rem">À traiter</h2><p class="muted">Prendre en charge un élément éviterait son double traitement dans un service réel.</p></div><a class="button button-secondary" @endverbatim href="{{ route('notifications-pro') }}"@verbatim data-transition>Notifications internes</a></div><div class="table-toolbar"><div class="filters"><label class="visually-hidden" for="queue-search">Filtrer les éléments</label><input id="queue-search" class="filter-control" data-live-filter="#pro-queue" data-filter-target="#pro-queue" placeholder="Référence ou type"><select class="filter-control" data-filter-control data-filter-target="#pro-queue" data-filter-key="state" aria-label="Filtrer par état"><option value="">Tous les états</option><option value="new">Nouveau</option><option value="pending">En attente</option><option value="progress">En cours</option><option value="closed">Clôturée</option></select><select class="filter-control" data-filter-control data-filter-target="#pro-queue" data-filter-key="type" aria-label="Filtrer par type"><option value="">Tous les types</option><option value="request">Demande</option><option value="honey">Commande de miel</option></select><input class="filter-control" type="date" data-filter-control data-filter-target="#pro-queue" data-filter-key="date" aria-label="Filtrer par date"></div><span class="badge">Filtre par référence, type, état et date</span></div><div class="data-table-wrap"><table class="data-table" id="pro-queue"><caption class="visually-hidden">Éléments fictifs pour démonstration de la file professionnelle</caption><thead><tr><th scope="col">Référence d’exemple</th><th scope="col">Date</th><th scope="col">Type générique</th><th scope="col">État</th><th scope="col">Action</th></tr></thead><tbody><tr data-filter-item data-state="new" data-type="request" data-date="2026-01-15"><td>EXEMPLE-DEMO-01</td><td>2026-01-15 · fictif</td><td>Demande générale · exemple</td><td><span class="badge badge-new">Nouveau</span></td><td><a @endverbatim href="{{ route('detail-pro') }}"@verbatim data-transition>Ouvrir</a></td></tr><tr data-filter-item data-state="pending" data-type="honey" data-date="2026-01-16"><td>EXEMPLE-DEMO-02</td><td>2026-01-16 · fictif</td><td>Commande de miel · exemple</td><td><span class="badge badge-pending">En attente</span></td><td><a @endverbatim href="{{ route('detail-pro') }}"@verbatim data-transition>Ouvrir</a></td></tr></tbody></table></div><p class="small muted" style="margin-top:12px">Les références affichées sont des exemples, pas des demandes réelles.</p></div></section></main>
-@endverbatim
+<main id="main-content" data-page="file-pro">
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="{{ route('home') }}" data-transition>Accueil</a>
+        <span aria-hidden="true">/</span>
+        <span>Espace professionnel</span>
+      </div>
+      <span class="eyebrow reveal">Espace professionnel</span>
+      <h1 class="display-title page-title" data-split-title>Demandes à traiter</h1>
+      <p class="lead reveal">Prenez une demande en charge pour la traiter : les autres employés voient alors qu’elle est occupée.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      @if (session('status'))
+        <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p>{{ session('status') }}</p></div>
+      @endif
+      @if ($errors->any())
+        <div class="notice notice-danger" role="alert"><span class="notice-icon" aria-hidden="true">!</span><p>{{ $errors->first() }}</p></div>
+      @endif
+
+      <div class="table-toolbar"><h2 style="font-size:1.8rem">À traiter</h2><span class="badge">{{ $aTraiter->count() }}</span></div>
+      @if ($aTraiter->isEmpty())
+        <p class="muted">Aucune demande en attente.</p>
+      @else
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <caption class="visually-hidden">Demandes en attente ou en cours</caption>
+            <thead><tr><th scope="col">N°</th><th scope="col">Reçue</th><th scope="col">Type</th><th scope="col">Client</th><th scope="col">État</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+              @foreach ($aTraiter as $d)
+                <tr>
+                  <td>#{{ $d->id }}</td>
+                  <td>{{ $d->created_at->format('d/m H:i') }}</td>
+                  <td>{{ $d->libelleType() }}@if ($d->aUneOrdonnance()) · <span class="small">fichier joint</span>@endif</td>
+                  <td>{{ $d->client?->name }}</td>
+                  <td>
+                    @if ($d->statut === 'nouvelle')<span class="badge badge-new">Nouvelle</span>
+                    @else<span class="badge badge-pending">Prise en charge par {{ $d->prisePar?->name ?? '…' }}</span>@endif
+                  </td>
+                  <td><a href="{{ route('demandes.show', $d) }}" data-transition>Ouvrir</a></td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endif
+
+      <div class="table-toolbar" style="margin-top:34px"><h2 style="font-size:1.8rem">Dernières demandes traitées</h2></div>
+      @if ($traitees->isEmpty())
+        <p class="muted">Aucune demande traitée pour l’instant.</p>
+      @else
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <caption class="visually-hidden">Dernières demandes traitées</caption>
+            <thead><tr><th scope="col">N°</th><th scope="col">Traitée le</th><th scope="col">Type</th><th scope="col">Client</th><th scope="col">Traitée par</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+              @foreach ($traitees as $d)
+                <tr>
+                  <td>#{{ $d->id }}</td>
+                  <td>{{ $d->traitee_le?->format('d/m H:i') }}</td>
+                  <td>{{ $d->libelleType() }}</td>
+                  <td>{{ $d->client?->name }}</td>
+                  <td>{{ $d->prisePar?->name }}</td>
+                  <td><a href="{{ route('demandes.show', $d) }}" data-transition>Voir</a></td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endif
+    </div>
+  </section>
+</main>
 @endsection

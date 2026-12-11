@@ -2,11 +2,15 @@
 
 À faire dans l'ordre, sur le serveur d'hébergement.
 
+PHP 8.4 est conseillé.
+
 ## 1. Fichier .env du serveur (jamais envoyé sur GitHub, jamais partagé)
     APP_ENV=production
     APP_DEBUG=false            # sinon les erreurs montrent des détails internes
     APP_URL=https://adresse-reelle-du-site
-    APP_LOCALE=fr  (ou en, voir plus bas)
+    APP_LOCALE=fr
+    APP_FALLBACK_LOCALE=fr
+    APP_FAKER_LOCALE=fr_FR
     DB_*                       # les identifiants de la base de l'hébergeur (pas root, pas sans mot de passe)
     SESSION_DRIVER=database
     SESSION_SECURE_COOKIE=true # si le site est en https
@@ -43,9 +47,12 @@ Après un changement du .env, relance `php artisan config:cache`.
 ## 7. Ajouts après l'audit (à ne pas oublier)
 - **Base neuve** : l'hébergement démarre avec une base vide. Les migrations des rôles (`add_role…` puis `set_default_role…`) n'y posent aucun problème ; elles ne sont délicates que sur une base déjà remplie.
 - **Sessions** : garde `SESSION_DRIVER=database` (valeur par défaut). C'est lui qui permet de déconnecter immédiatement un compte après un changement de rôle ou de mot de passe.
-- **Tâche planifiée** : crée sur l'hébergement une tâche (cron) qui lance `php artisan schedule:run` chaque minute. Sans elle, l'effacement automatique des archives de comptes supprimés ne se fait pas.
-- **Durée de conservation** : fixe `CONSERVATION_ANNEES` avec la pharmacienne et écris la même durée dans la page « Confidentialité ».
+- **Tâche planifiée** : configure le cron `* * * * * php artisan schedule:run`. Il déclenche chaque jour `demandes:purger`, `comptes:anonymiser` et `journal:purger`.
+- **E-mail** : configure un serveur SMTP fonctionnel et vérifie l’envoi des liens de réinitialisation de mot de passe.
+- **Sécurité web** : `APP_DEBUG=false`, HTTPS actif et `SESSION_SECURE_COOKIE=true` en production.
+- **Fichiers privés** : `storage/app/private` ne doit pas être exposé par le serveur web; seul `public/` est la racine publique.
+- **Durées provisoires à valider avec la pharmacienne** : ordonnance non traitée, 7 jours (`ORDONNANCE_JOURS`); demandes, 12 mois (`DEMANDES_CONSERVATION_MOIS`); journal, 12 mois (`JOURNAL_CONSERVATION_MOIS`); identité archivée, 5 ans (`CONSERVATION_ANNEES`). Reporter les durées confirmées dans la page « Confidentialité ».
+- **Personnel** : pour un compte du personnel, `email_verified_at` signifie que l’adresse a été validée par l’administratrice.
 - **Textes juridiques** : confidentialité, conditions et mentions légales sont provisoires : les faire valider avant l'ouverture au public.
 - **Fichiers à ne pas envoyer** : `public/hot` (reste de `npm run dev`), `node_modules/`, `.env` du poste, `storage/logs/*.log`, `docs/`, `tests/`.
-- **Images** : vérifie qu'aucune image de la page d'accueil, de la présentation ou de la sensibilisation n'est cassée (le dossier `public/manus-storage` n'existe pas dans le projet).
-- **Pas encore fait, à décider avant l'ouverture** : vérification de l'adresse e-mail à l'inscription (utile dès qu'il y aura des commandes ou des demandes), règles de conservation du journal.
+- **Images** : vérifie que les images référencées par les pages publiques existent sous `public/assets/images`.

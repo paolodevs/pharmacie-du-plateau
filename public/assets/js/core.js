@@ -251,61 +251,6 @@
     toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 4200);
   }
 
-  function setupForms() {
-    document.querySelectorAll("form[data-demo-form]").forEach((form) => {
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!form.checkValidity()) {
-          form.reportValidity();
-          showToast("Vérifiez les champs signalés avant de continuer.", "error");
-          return;
-        }
-        const status = form.querySelector("[data-form-status]");
-        let message = "Prototype de démonstration : aucune donnée n’a été envoyée ni enregistrée.";
-        if (form.matches("[data-order-form]")) message = "Démonstration seulement : aucune commande n’a été transmise. Les modalités de retrait et de paiement restent [à confirmer].";
-        if (form.matches("[data-message-form]")) message = "Démonstration seulement : aucun message n’a été transmis. Ce canal n’est pas un service d’urgence.";
-        if (form.matches("[data-prescription-form]")) {
-          const ref = makeDemoReference();
-          const output = form.querySelector("[data-demo-reference]");
-          if (output) output.textContent = ref;
-          message = "Démonstration seulement : aucune ordonnance n’a été téléversée ou transmise.";
-        }
-        if (status) status.textContent = message;
-        showToast(message, "info");
-        const resetAfter = form.dataset.resetAfterSubmit === "true";
-        if (resetAfter) form.reset();
-      });
-    });
-
-    document.querySelectorAll("input[type=file][data-demo-file]").forEach((input) => {
-      input.addEventListener("change", () => {
-        const file = input.files && input.files[0];
-        const status = input.closest("form")?.querySelector("[data-file-status]");
-        if (!file) return;
-        const upload = config.uploadDemo || {};
-        const allowed = upload.allowedMimeTypes || [];
-        if (!allowed.includes(file.type)) {
-          input.value = "";
-          if (status) status.textContent = "Type de fichier non accepté dans cette démonstration. Types d'exemple à confirmer.";
-          showToast("Type de fichier non accepté.", "error");
-          return;
-        }
-        if (upload.maxBytes && file.size > upload.maxBytes) {
-          input.value = "";
-          if (status) status.textContent = "Fichier trop volumineux selon la limite de démonstration, à confirmer.";
-          showToast("Fichier supérieur à la limite de démonstration (à confirmer).", "error");
-          return;
-        }
-        if (status) status.textContent = `${file.name} sélectionné sur cet appareil. Aucun envoi ni enregistrement n'a lieu. ${upload.disclosure || ""}`;
-      });
-    });
-  }
-
-  function makeDemoReference() {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") return `DEMO-${window.crypto.randomUUID().toUpperCase()}`;
-    return "DEMO-[référence non générée — aucune donnée transmise]";
-  }
-
   function setupMobileNav() {
     const toggle = document.querySelector("[data-nav-toggle]");
     const nav = document.querySelector("[data-main-nav]");
@@ -410,18 +355,6 @@ const saved = localStorage.getItem(storageKey);
     });
     document.querySelectorAll("[data-dismiss-banner]").forEach((button) => {
       button.addEventListener("click", () => button.closest(".notice")?.remove());
-    });
-    document.querySelectorAll("[data-claim-toggle]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const state = document.querySelector(button.dataset.target);
-        if (!state) return;
-        state.textContent = "En cours · démo";
-        state.classList.remove("badge-new");
-        state.classList.add("badge-in-progress");
-        button.textContent = "Pris en charge · démo";
-        button.disabled = true;
-        showToast("État modifié localement pour la démonstration; aucun élément n’est réservé.");
-      });
     });
   }
 
@@ -625,7 +558,6 @@ const saved = localStorage.getItem(storageKey);
     initCountups();
     setupPointer();
     // setupCanvas(); // points animés en arrière-plan désactivés
-    setupForms();
     setupFloatingLabels();
     setupMobileNav();
     setupTheme();

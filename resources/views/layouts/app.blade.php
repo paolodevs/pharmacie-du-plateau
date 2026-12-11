@@ -25,6 +25,8 @@
 
 @include('partials.footer')
 
+@include('partials.alerte-demandes')
+
   <canvas id="ambient-canvas" aria-hidden="true"></canvas><span class="cursor-halo" aria-hidden="true"></span><span class="cursor-dot" aria-hidden="true"></span>
   <div id="site-toast" class="site-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>

@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\JournalAction;
 use App\Models\Poste;
-use App\Support\Permissions;
 use App\Models\User;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -58,6 +58,8 @@ class ComptesController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::in(['employe', 'admin'])],
             'poste_id' => ['nullable', 'exists:postes,id'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in(Permissions::cles())],
             'password' => ['required', Password::min(12)],
         ], [
             'name.required' => 'Indiquez le nom de la personne.',
@@ -80,7 +82,10 @@ class ComptesController extends Controller
             // Le poste choisi donne les accès de départ (à ajuster ensuite avec « Accès »).
             $poste = ! empty($data['poste_id']) ? Poste::find($data['poste_id']) : null;
             $user->poste_id = $poste?->id;
-            $user->permissions = Permissions::nettoyer($poste?->permissions ?? Permissions::defautEmploye());
+            // Les cases cochées dans le formulaire l'emportent ; sans formulaire de cases, on prend les accès du poste.
+            $user->permissions = $request->has('permissions_form')
+                ? Permissions::nettoyer($data['permissions'] ?? [])
+                : Permissions::nettoyer($poste?->permissions ?? Permissions::defautEmploye());
         }
         $user->actif = true;
         $user->doit_changer_mot_de_passe = true; // mot de passe provisoire
@@ -216,7 +221,7 @@ class ComptesController extends Controller
 
     /**
      * Suppression définitive d'un compte du personnel. Il faut l'avoir désactivé avant (garde-fou contre les fausses manœuvres).
-     * Ses actions passées restent dans le journal, avec son nom et son e-mail au moment des faits.
+     * Ses actions passées restent dans le journal, avec son nom seulement.
      */
     public function supprimer(User $user)
     {
@@ -229,11 +234,11 @@ class ComptesController extends Controller
         }
 
         $nom = $user->name;
-        $details = ['nom' => $user->name, 'email' => $user->email, 'role' => $user->role];
+        $details = ['nom' => $user->name, 'role' => $user->role];
 
         DB::transaction(function () use ($user, $details) {
             // Le journal garde « qui » a fait quoi, même quand le compte disparaît.
-            JournalAction::where('user_id', $user->id)->whereNull('auteur')->update(['auteur' => $user->name.' ('.$user->email.')']);
+            JournalAction::where('user_id', $user->id)->update(['auteur' => $user->name]);
             JournalAction::enregistrer('compte.supprime', $user, $details);
             $this->fermerLesSessions($user);
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
@@ -267,6 +272,9 @@ class ComptesController extends Controller
     /** Déconnecte immédiatement la personne partout (sessions enregistrées en base de données). */
     private function fermerLesSessions(User $user): void
     {
+        // Annule aussi les cookies « se souvenir de moi » : sans cela, la personne pourrait se reconnecter toute seule.
+        User::whereKey($user->id)->update(['remember_token' => Str::random(60)]);
+
         if (config('session.driver') === 'database') {
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
         }

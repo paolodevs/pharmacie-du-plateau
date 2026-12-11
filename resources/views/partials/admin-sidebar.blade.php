@@ -4,6 +4,10 @@
         'Pilotage' => [
             ['admin', 'Tableau de bord', 'M4 20V10M10 20V4M16 20v-7M22 20H2', 'admin'],
         ],
+        'Équipe' => [
+            ['mon-planning', 'Mon planning', 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9', 'personnel'],
+            ['planning-equipe', 'Planning de l’équipe', 'M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM21 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'equipe'],
+        ],
         'Contenus' => [
             ['admin-planning', 'Horaires & gardes', 'M3.5 10h17M8 3v4M16 3v4M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'horaires.gerer'],
             ['admin-publications', 'Publications', 'M7 8h10M7 12h10M7 16h6M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'publications.gerer'],
@@ -20,7 +24,12 @@
     /* Chaque personne ne voit que les pages auxquelles elle a droit ('admin' = administratrice seulement). */
     $moi = auth()->user();
     $adminNav = collect($adminNav)
-        ->map(fn ($liens) => array_values(array_filter($liens, fn ($l) => $l[3] === 'admin' ? $moi->isAdmin() : $moi->aPermission($l[3]))))
+        ->map(fn ($liens) => array_values(array_filter($liens, fn ($l) => match ($l[3]) {
+            'admin' => $moi->isAdmin(),
+            'personnel' => $moi->estPersonnel(),
+            'equipe' => $moi->peutVoirPlanningEquipe(),
+            default => $moi->aPermission($l[3]),
+        })))
         ->filter()
         ->all();
 @endphp

@@ -1,14 +1,81 @@
 @extends('layouts.admin')
 
-@section('title', 'Validation des publications · Pharmacie du Plateau')
-@section('description', 'Cycle éditorial de sensibilisation : brouillon, soumis, validé, publié, dépublié ou archivé.')
+@section('title', 'Publications de sensibilisation · Pharmacie du Plateau')
+@section('description', 'Gestion des publications de sensibilisation.')
 @section('page', 'admin-publications')
-@section('crumb', 'Validation des publications')
-@section('heading', 'Validation des publications')
-@section('lead', 'Cycle éditorial de sensibilisation : brouillon, soumis, validé, publié, dépublié ou archivé.')
+@section('crumb', 'Publications')
+@section('heading', 'Publications de sensibilisation')
+@section('lead', 'Rédigez, publiez ou retirez les articles affichés sur le site.')
+@section('reel', true)
 
 @section('content')
-@verbatim
-<div class="notice notice-warning"><span class="notice-icon">i</span><p>Chaque publication exige validation par la pharmacie, dates de publication et de mise à jour et mention de prévention générale — ni diagnostic ni prescription.</p></div><div class="section-tight"><div class="section-heading"><div><span class="eyebrow">Workflow éditorial</span><h2 style="font-size:1.8rem">États d’une publication</h2></div></div><div class="card-grid four"><article class="surface-card"><span class="badge">Brouillon</span><p>Rédaction non publiée.</p></article><article class="surface-card"><span class="badge badge-pending">Soumis</span><p>À examiner par la pharmacienne.</p></article><article class="surface-card"><span class="badge badge-in-progress">Validé</span><p>Autorisé à publier.</p></article><article class="surface-card"><span class="badge badge-closed">Publié / dépublié / archivé</span><p>États de diffusion à historiser.</p></article></div></div><form class="form-panel" data-demo-form><h3>Proposer un changement · démo</h3><div class="field"><label for="publication-title">Titre</label><input id="publication-title" required></div><div class="field"><label for="publication-state">Transition demandée</label><select id="publication-state" required><option value="">Choisir un état</option><option>Brouillon → soumis</option><option>Soumis → validé</option><option>Validé → publié</option><option>Publié → dépublié</option><option>Publié → archivé</option></select></div><div class="field"><label for="publication-date">Date de publication / mise à jour</label><input id="publication-date" type="date"></div><button class="button" type="submit">Préparer · démo</button><p class="form-status" data-form-status role="status"></p></form>
-@endverbatim
+  @if (session('status'))
+    <div class="notice" role="status">{{ session('status') }}</div>
+  @endif
+
+  <div class="button-row" style="justify-content:space-between;margin:20px 0">
+    <form method="GET" action="{{ route('admin-publications') }}" class="button-row">
+      <label for="statut">Filtrer par statut</label>
+      <select id="statut" name="statut">
+        <option value="">Tous les statuts</option>
+        <option value="brouillon" @selected(request('statut') === 'brouillon')>Brouillon</option>
+        <option value="publie" @selected(request('statut') === 'publie')>Publié</option>
+        <option value="retire" @selected(request('statut') === 'retire')>Retiré</option>
+      </select>
+      <button class="button button-secondary" type="submit">Filtrer</button>
+    </form>
+    <a class="button" href="{{ route('publications.create') }}">Créer une publication</a>
+  </div>
+
+  <div class="card-grid two">
+    @forelse ($publications as $publication)
+      <article class="surface-card">
+        <span class="badge">{{ ['brouillon' => 'Brouillon', 'publie' => 'Publié', 'retire' => 'Retiré'][$publication->statut] ?? 'Inconnu' }}</span>
+        <h2>{{ $publication->titre }}</h2>
+        <p>{{ $publication->resume }}</p>
+        @if ($publication->publie_le)
+          <p class="small muted">Date de publication : {{ $publication->publie_le->format('d/m/Y H:i') }}</p>
+        @endif
+        <div class="button-row">
+          <a class="button button-secondary" href="{{ route('publications.edit', $publication) }}">Modifier</a>
+          @if ($publication->statut === 'publie')
+            <form method="POST" action="{{ route('publications.retirer', $publication) }}">
+              @csrf
+              @method('PUT')
+              <button class="button button-secondary" type="submit">Retirer du site</button>
+            </form>
+            <form method="POST" action="{{ route('publications.brouillon', $publication) }}">
+              @csrf
+              @method('PUT')
+              <button class="button button-secondary" type="submit">Remettre en brouillon</button>
+            </form>
+          @else
+            <form method="POST" action="{{ route('publications.publier', $publication) }}">
+              @csrf
+              @method('PUT')
+              <button class="button" type="submit">Publier</button>
+            </form>
+            @if ($publication->statut === 'retire')
+              <form method="POST" action="{{ route('publications.brouillon', $publication) }}">
+                @csrf
+                @method('PUT')
+                <button class="button button-secondary" type="submit">Remettre en brouillon</button>
+              </form>
+            @endif
+            <form method="POST" action="{{ route('publications.destroy', $publication) }}" onsubmit="return confirm('Supprimer cette publication ?')">
+              @csrf
+              @method('DELETE')
+              <button class="button button-secondary" type="submit">Supprimer</button>
+            </form>
+          @endif
+        </div>
+      </article>
+    @empty
+      <p>Aucune publication pour ce filtre.</p>
+    @endforelse
+  </div>
+
+  @if ($publications->hasPages())
+    <div class="section-tight">{{ $publications->links() }}</div>
+  @endif
 @endsection

@@ -103,11 +103,15 @@
 
 <form class="form-panel" method="POST" action="{{ route('gardes.generer') }}" style="margin-top:24px">
   @csrf
-  <h3>Générer les gardes (une semaine toutes les 3 semaines)</h3>
-  <p class="muted">Indiquez le premier jour de la prochaine garde : les suivantes sont calculées de 3 semaines en 3 semaines. Vous pourrez ensuite modifier ou supprimer chaque garde, par exemple pour suivre le calendrier de l’Ordre.</p>
+  <h3>Générer les gardes</h3>
+  <p class="muted">Indiquez le premier jour de la prochaine garde : les suivantes sont calculées selon l’intervalle choisi. Vous pourrez ensuite modifier ou supprimer chaque garde, par exemple pour suivre le calendrier de l’Ordre.</p>
   <div class="field-grid">
     <div class="field"><label for="gen-debut">Premier jour de garde</label><input id="gen-debut" type="date" name="debut" required></div>
     <div class="field"><label for="gen-nombre">Nombre de gardes à créer</label><input id="gen-nombre" type="number" name="nombre" min="1" max="26" value="12" required></div>
+  </div>
+  <div class="field-grid">
+    <div class="field"><label for="gen-intervalle">Une garde toutes les … semaines</label><input id="gen-intervalle" type="number" name="intervalle_semaines" min="1" max="12" value="3" required></div>
+    <div class="field"><label for="gen-duree">Durée de chaque garde (jours)</label><input id="gen-duree" type="number" name="duree_jours" min="1" max="14" value="7" required></div>
   </div>
   <button class="button" type="submit">Générer</button>
 </form>

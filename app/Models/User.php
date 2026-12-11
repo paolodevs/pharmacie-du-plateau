@@ -3,19 +3,19 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ReinitialisationMotDePasse;
+use App\Support\Permissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
-use App\Support\Permissions;
 use Illuminate\Validation\Rules\Password;
-use App\Notifications\ReinitialisationMotDePasse;
 
 // "role" et "actif" ne sont volontairement PAS remplissables : ils ne se changent que par le code, jamais par un formulaire.
 #[Fillable(['name', 'email', 'password'])]
@@ -106,6 +106,26 @@ class User extends Authenticatable
         return Poste::whereIn('id', $this->planning_postes ?? [])->pluck('id')->all();
     }
 
+    public function peutVoirPlanningEquipe(): bool
+    {
+        return $this->isAdmin() || ($this->estDirection() && $this->postesPlanningVisibles() !== []);
+    }
+
+    /**
+     * Personnel dont cette personne peut consulter le planning :
+     * administratrice = tout le personnel actif (sauf elle) ; poste de direction = les postes cochés pour elle.
+     */
+    public function personnelDontLePlanningEstVisible(): Builder
+    {
+        $requete = static::query()->personnel()->where('actif', true)->whereKeyNot($this->id);
+
+        if ($this->isAdmin()) {
+            return $requete;
+        }
+
+        return $requete->where('role', 'employe')->whereIn('poste_id', $this->postesPlanningVisibles());
+    }
+
     /** Première page de gestion que cette personne a le droit d'ouvrir (null si aucune). */
     public function accueilGestion(): ?string
     {
@@ -169,6 +189,9 @@ class User extends Authenticatable
     public function fermerLeCompte(): void
     {
         DB::transaction(function () {
+            // Ses demandes et ses ordonnances sont supprimées avec le compte (données de santé : on ne les garde pas).
+            Demande::supprimerPourClient($this);
+
             ComptesArchive::create([
                 'user_id' => $this->id,
                 'nom' => $this->name,
@@ -229,7 +252,8 @@ class User extends Authenticatable
     {
         return match ($this->role) {
             'admin' => 'admin',
-            'employe' => 'file-pro',
+            // Un employé sans l'accès « répondre aux demandes » arrive sur sa première page autorisée (ou l'accueil du site).
+            'employe' => $this->aPermission('demandes.repondre') ? 'file-pro' : ($this->accueilGestion() ?? 'home'),
             default => 'espace-client',
         };
     }

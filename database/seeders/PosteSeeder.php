@@ -23,6 +23,7 @@ class PosteSeeder extends Seeder
             'Préparateur' => $base,
             'Caissier' => $base,
             'Vendeur' => $base,
+            'Auxiliaire' => $base,
             'Stagiaire' => $base,
             'Oscillaire' => $base,
             'Stagiaire oscillaire' => $base,
