@@ -6,20 +6,6 @@
 
 @section('content')
 <main id="main-content" data-page="profil">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs">
-        <a href="{{ route('home') }}" data-transition>Accueil</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ route('espace-client') }}" data-transition>Espace client</a>
-        <span aria-hidden="true">/</span>
-        <span>Mon profil</span>
-      </div>
-      <span class="eyebrow reveal">Mon compte</span>
-      <h1 class="display-title page-title" data-split-title>Mon profil</h1>
-      <p class="lead reveal">Les informations de votre compte.</p>
-    </div>
-  </section>
   <section class="section">
     <div class="narrow">
       @if (session('status'))

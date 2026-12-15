@@ -6,14 +6,6 @@
 
 @section('content')
 <main id="main-content" data-page="mot-de-passe-oublie">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Mot de passe oublié</span></div>
-      <span class="eyebrow reveal">Espace client</span>
-      <h1 class="display-title page-title" data-split-title>Mot de passe oublié</h1>
-      <p class="lead reveal">Indiquez l’adresse e-mail de votre compte : nous vous envoyons un lien pour en choisir un nouveau.</p>
-    </div>
-  </section>
   <section class="section">
     <div class="narrow">
       @if (session('status'))

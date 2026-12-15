@@ -6,14 +6,6 @@
 
 @section('content')
 <main id="main-content" data-page="inscription">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Créer un compte</span></div>
-      <span class="eyebrow reveal">Espace client</span>
-      <h1 class="display-title page-title" data-split-title>Créer un compte</h1>
-      <p class="lead reveal">Un compte vous permettra de suivre vos demandes.</p>
-    </div>
-  </section>
   <section class="section">
     <div class="narrow">
       @if ($errors->any())

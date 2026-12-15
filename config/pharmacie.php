@@ -26,6 +26,6 @@ return [
     // Entrées du journal conservées ce nombre de mois (valeur provisoire à valider avec la pharmacienne).
     'journal_conservation_mois' => (int) env('JOURNAL_CONSERVATION_MOIS', 12),
 
-    // Lien WhatsApp du médecin pour le « conseil médical ». LIEN D'EXEMPLE : à remplacer dans .env (WHATSAPP_CONSEIL_URL).
-    'whatsapp_conseil' => env('WHATSAPP_CONSEIL_URL', 'https://wa.me/22900000000'),
+    // Lien WhatsApp de la pharmacie pour les demandes de conseil médical.
+    'whatsapp_conseil' => env('WHATSAPP_CONSEIL_URL', 'https://wa.me/22995132530'),
 ];

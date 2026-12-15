@@ -25,7 +25,7 @@
           <span class="eyebrow">Adresse</span>
           <h3 data-contact-value="address">Rue de l’OPT, Dokparou-Est (quartier Amawignon), Parakou — îlot 2374</h3>
           <p>Boîte postale : 02 BP 1806 Parakou.</p>
-          <a class="button button-secondary" href="#itineraire" data-map-link>Ouvrir l’itinéraire</a>
+          <a class="button button-secondary" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pharmacie+du+Plateau%2C+Rue+de+l%27OPT%2C+Parakou%2C+B%C3%A9nin" target="_blank" rel="noopener noreferrer">Ouvrir l’itinéraire</a>
         </article>
       </div>
 
@@ -33,23 +33,24 @@
         <div id="ecrire">
           <span class="eyebrow">Nous écrire</span>
           <h2 style="font-size:1.8rem">Une question ?</h2>
-          <div class="notice notice-warning" style="margin:18px 0">
-            <span class="notice-icon" aria-hidden="true">i</span>
-            <p>Ne communiquez aucune information de santé ni aucune ordonnance par le site. En cas d’urgence médicale, appelez les services d’urgence ou rendez-vous au centre de santé le plus proche.</p>
-          </div>
+          
           <p>Le formulaire de contact en ligne n’est pas encore disponible. Pour toute question pratique (horaires, disponibilité d’un produit, commande de miel), appelez-nous ou passez à la pharmacie.</p>
         </div>
 
         <div id="itineraire">
           <span class="eyebrow">Itinéraire</span>
           <h2 style="font-size:1.8rem">Nous trouver à Parakou</h2>
-          <p>Rue de l’OPT, quartier Amawignon (Dokparou-Est). Le bouton « Ouvrir l’itinéraire » lance une recherche dans votre application de cartes.</p>
-          <div class="photo-placeholder" style="min-height:230px">
-            <div>
-              <strong>Carte non intégrée</strong>
-              <span>Utilisez « Ouvrir l’itinéraire » ci-dessus. Un repère connu du quartier sera ajouté une fois validé.</span>
-            </div>
-          </div>
+          <p>Rue de l’OPT, quartier Amawignon (Dokparou-Est). La carte affiche la recherche de la pharmacie à Parakou.</p>
+          <iframe
+            title="Carte Google Maps de la Pharmacie du Plateau à Parakou"
+            src="https://www.google.com/maps?q=Pharmacie%20du%20Plateau%2C%20Rue%20de%20l%27OPT%2C%20Dokparou-Est%2C%20Parakou%2C%20B%C3%A9nin&amp;output=embed"
+            width="100%"
+            height="320"
+            style="display:block;border:0;border-radius:var(--radius-m);"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
         </div>
       </div>
     </div>

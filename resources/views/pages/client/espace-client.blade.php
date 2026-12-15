@@ -6,18 +6,6 @@
 @section('content')
 @verbatim
 <main id="main-content" data-page="espace-client">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs">
-        <a @endverbatim href="{{ route('home') }}"@verbatim data-transition>Accueil</a>
-        <span aria-hidden="true">/</span>
-        <span>Espace client</span>
-      </div>
-      <span class="eyebrow reveal">Espace client</span>
-      <h1 class="display-title page-title" data-split-title>Mon espace</h1>
-      <p class="lead reveal">Consultez les informations pratiques, faites une demande et gérez votre profil.</p>
-    </div>
-  </section>
   <section class="section">
     <div class="container">
       <div class="dashboard-top" style="margin-top:25px">
@@ -29,41 +17,6 @@
 @verbatim
         </div>
         
-      </div>
-      <div class="card-grid three">
-        <a class="surface-card reveal" @endverbatim href="{{ route('mes-commandes') }}"@verbatim data-transition data-tilt data-cursor-label>
-          <span class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/>
-              <path d="M5 19c2-4 6-7 11-10"/>
-            </svg>
-          </span>
-          <h3>Mes commandes</h3>
-          <p>Les commandes en ligne ne sont pas disponibles. Consultez les informations pratiques.</p>
-          <span class="card-footer"><span>Informations sur les commandes</span></span>
-        </a>
-        <a class="surface-card reveal" @endverbatim href="{{ route('mes-demandes') }}"@verbatim data-transition data-tilt data-cursor-label>
-          <span class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/>
-              <path d="M5 19c2-4 6-7 11-10"/>
-            </svg>
-          </span>
-          <h3>Mes demandes</h3>
-          <p>Comment adresser une demande à la pharmacie.</p>
-          <span class="card-footer"><span>Voir comment faire</span></span>
-        </a>
-        <a class="surface-card reveal" @endverbatim href="{{ route('profil') }}"@verbatim data-transition data-tilt data-cursor-label>
-          <span class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/>
-              <path d="M5 19c2-4 6-7 11-10"/>
-            </svg>
-          </span>
-          <h3>Mon profil</h3>
-          <p>Consultez et mettez à jour vos informations de compte.</p>
-          <span class="card-footer"><span>Voir mon profil</span></span>
-        </a>
       </div>
       <div class="notice notice-danger" style="margin-top:22px">
         <span class="notice-icon" aria-hidden="true">!</span>
