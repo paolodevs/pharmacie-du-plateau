@@ -13,7 +13,6 @@
                 .' au '.$prochaineGarde['fin']->locale('fr')->isoFormat('D MMMM YYYY');
         }
     @endphp
-    @verbatim
         <main id="main-content" data-page="home">
             <section class="story-track" data-story-track aria-label="Récit de la pharmacie en quatre temps">
                 <div class="story-stage">
@@ -27,13 +26,13 @@
                                     <h1 data-split-title>Prendre soin du vivant</h1>
                                     <p class="lead">Un repère de proximité pour s’informer et trouver le bon interlocuteur.
                                         Les coordonnées et horaires sont à confirmer par la pharmacie.</p>
-                                    <div class="button-row"><a class="button" @endverbatim href="{{ route('presentation') }}"@verbatim data-transition
+                                    <div class="button-row"><a class="button" href="{{ route('presentation') }}" data-transition
                                             data-magnetic>Découvrir la pharmacie <svg class="button-arrow" viewBox="0 0 24 24"
                                                 fill="none" stroke="currentColor" stroke-width="1.8">
                                                 <path d="M4 12h15m-6-6 6 6-6 6" />
-                                            </svg></a><a class="button button-secondary" @endverbatim href="{{ route('horaires') }}"@verbatim
+                                            </svg></a><a class="button button-secondary" href="{{ route('horaires') }}"
                                             data-transition>Voir les horaires</a></div>
-                                    <div class="station-status"><span class="chip chip-dark">@endverbatim{{ $prochaineGardeResume }}@verbatim</span></div>
+                                    <div class="station-status"><span class="chip chip-dark">{{ $prochaineGardeResume }}</span></div>
                                 </div>
                             </div>
                             <span class="hero-side-note">Une pharmacie au cœur du vivant</span>
@@ -49,9 +48,9 @@
                                 <h1 class="display-title" data-split-title>Au plus près de vos besoins</h1>
                                 <p class="lead">Découvrez les informations pratiques, les services confirmés et les ressources
                                     de prévention, à votre rythme.</p>
-                                <div class="button-row panel-callout"><a class="button" @endverbatim href="{{ route('presentation') }}"@verbatim
+                                <div class="button-row panel-callout"><a class="button" href="{{ route('presentation') }}"
                                         data-transition>Voir la présentation</a><a class="button button-secondary"
-                                        @endverbatim href="{{ route('contact') }}"@verbatim data-transition>Accéder au contact</a></div>
+                                        href="{{ route('contact') }}" data-transition>Accéder au contact</a></div>
                             </div>
                             <div class="banner-visual" aria-hidden="true">
                                 <img class="hero-art" src="assets/images/La pharmacienne.jpg" alt="La pharmacienne titulaire">
@@ -72,15 +71,15 @@
                             </div>
                             <div class="hotspot-map"
                                     style="position:relative;max-width:600px;min-height:210px;margin-top:28px;">
-                                    <a class="hotspot" style="left:16%;top:24%" @endverbatim href="{{ route('presentation') }}#services"@verbatim
+                                    <a class="hotspot" style="left:16%;top:24%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Délivrance d’ordonnances"><span>Délivrance
                                             d’ordonnances</span></a>
-                                    <a class="hotspot" style="left:70%;top:16%" @endverbatim href="{{ route('presentation') }}#services"@verbatim
+                                    <a class="hotspot" style="left:70%;top:16%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Conseils pharmaceutiques"><span>Conseils
                                             pharmaceutiques</span></a>
-                                    <a class="hotspot" style="left:42%;top:60%" @endverbatim href="{{ route('presentation') }}#services"@verbatim
+                                    <a class="hotspot" style="left:42%;top:60%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Prise de tension"><span>Prise de tension</span></a>
-                                    <a class="hotspot" style="left:83%;top:70%" @endverbatim href="{{ route('presentation') }}#services"@verbatim
+                                    <a class="hotspot" style="left:83%;top:70%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Glycémie capillaire"><span>Glycémie capillaire</span></a>
                                 </div>
                         </div>
@@ -95,18 +94,18 @@
                                     <h2 class="display-title" data-split-title>Les informations utiles, en un lieu</h2>
                                     <p class="lead">Des accès directs aux coordonnées et aux repères du quotidien. Les
                                         données restent à confirmer.</p>
-                                    <div class="station-status"><span class="chip chip-dark">@endverbatim{{ $prochaineGardeResume }}@verbatim</span></div>
+                                    <div class="station-status"><span class="chip chip-dark">{{ $prochaineGardeResume }}</span></div>
                                 </div>
                                 <div class="glass-card"><span class="eyebrow">Accès rapides</span>
-                                    <div class="quick-links"><a class="quick-link" @endverbatim href="{{ route('contact') }}#telephone"@verbatim
+                                    <div class="quick-links"><a class="quick-link" href="{{ route('contact') }}#telephone"
                                             data-transition><span>Téléphone</span><span data-contact-value="phone">[à
-                                                confirmer]</span></a><a class="quick-link" @endverbatim href="{{ route('contact') }}#adresse"@verbatim
+                                                confirmer]</span></a><a class="quick-link" href="{{ route('contact') }}#adresse"
                                             data-transition><span>Adresse</span><span data-contact-value="address">[à
-                                                confirmer]</span></a><a class="quick-link" @endverbatim href="{{ route('contact') }}#itineraire"@verbatim
+                                                confirmer]</span></a><a class="quick-link" href="{{ route('contact') }}#itineraire"
                                             data-transition><span>Itinéraire</span><span aria-hidden="true">Ouvrir le repère
-                                                ↗</span></a><a class="quick-link" @endverbatim href="{{ route('horaires') }}"@verbatim
+                                                ↗</span></a><a class="quick-link" href="{{ route('horaires') }}"
                                             data-transition><span>Horaires &amp; garde</span><span>Consulter ↗</span></a><a
-                                            class="quick-link" @endverbatim href="{{ route('contact') }}"@verbatim data-transition><span>Écrire à
+                                            class="quick-link" href="{{ route('contact') }}" data-transition><span>Écrire à
                                                 l’équipe</span><span>Contacter ↗</span></a></div>
                                 </div>
                             </div>
@@ -129,11 +128,11 @@
                             <h2 class="reveal" data-split-title>Avant votre passage</h2>
                             <p class="reveal">Confirmez les informations directement auprès de la pharmacie. La présence de
                                 l’équipe et la disponibilité d’un produit ne sont jamais garanties par le statut affiché.</p>
-                        </div><a class="button button-secondary" @endverbatim href="{{ route('horaires') }}"@verbatim data-transition>Consulter horaires &amp;
+                        </div><a class="button button-secondary" href="{{ route('horaires') }}" data-transition>Consulter horaires &amp;
                             gardes ↗</a>
                     </div>
 
-                    <div class="card-grid two" style="margin-top:22px"><a class="surface-card reveal" @endverbatim href="{{ route('horaires') }}"@verbatim
+                    <div class="card-grid two" style="margin-top:22px"><a class="surface-card reveal" href="{{ route('horaires') }}"
                             data-transition data-tilt data-cursor-label><span class="card-icon" aria-hidden="true"><svg
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -141,9 +140,9 @@
                                     <path d="M5 19c2-4 6-7 11-10" />
                                 </svg></span>
                             <h3>Horaires & garde</h3>
-                            <p>@endverbatim{{ $horairesResume }}@verbatim</p>
+                            <p>{{ $horairesResume }}</p>
                             <span class="card-footer"><span>Explorer</span><span aria-hidden="true">↗</span></span>
-                        </a><a class="surface-card reveal" @endverbatim href="{{ route('sensibilisation') }}"@verbatim data-transition data-tilt
+                        </a><a class="surface-card reveal" href="{{ route('sensibilisation') }}" data-transition data-tilt
                             data-cursor-label>
                             <span class="card-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -159,7 +158,6 @@
                 </div>
             </section>
         </main>
-    @endverbatim
 @endsection
 
 @push('page-scripts')

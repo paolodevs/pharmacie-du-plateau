@@ -13,7 +13,7 @@
   ];
   $imagePublication = $imagesPublications[$publication->slug] ?? 'assets/images/pharmacie/facade-vue-large.jpg';
 @endphp
-<main id="main-content" data-page="publication">
+<main id="main-content" data-page="article-prevention">
   <section class="page-hero" style="--page-hero-image: url('/assets/images/pharmacie/facade-vue-large.jpg')">
     <div class="container">
       <span class="eyebrow reveal">Prévention générale</span>

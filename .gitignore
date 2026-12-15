@@ -31,3 +31,7 @@ etat.txt
 changements.txt
 appliquer-corrections.ps1
 LISEZ-MOI.txt
+
+*.zip
+/public/hot
+/public/fonts-manifest.dev.json
