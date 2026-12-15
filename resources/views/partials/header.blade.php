@@ -23,15 +23,17 @@
     </div>
 @auth
     <nav class="account-nav" id="account-navigation" data-main-nav aria-label="Menu du compte">
-      <span class="account-nav-heading">Espace client</span>
-      <a href="{{ route('espace-client') }}" data-transition>Mon espace</a>
-      <a href="{{ route('mes-commandes') }}" data-transition>Mes commandes</a>
-      <a href="{{ route('mes-demandes') }}" data-transition>Mes demandes</a>
-      <a href="{{ route('profil') }}" data-transition>Mon profil</a>
-  @if (auth()->user()->estPersonnel())
-      <a href="{{ route('mon-planning') }}" data-transition>Mon planning</a>
-      @if (auth()->user()->aPermission('demandes.repondre'))<a href="{{ route('file-pro') }}" data-transition>Demandes professionnelles</a>@endif
-  @endif
+      @if (auth()->user()->estPersonnel())
+        <span class="account-nav-heading">Espace professionnel</span>
+        <a href="{{ route('mon-planning') }}" data-transition>Mon planning</a>
+        @if (auth()->user()->aPermission('demandes.repondre'))
+          <a href="{{ route('file-pro') }}" data-transition>Demandes professionnelles</a>
+        @endif
+      @else
+        <span class="account-nav-heading">Espace client</span>
+        <a href="{{ route('espace-client') }}" data-transition>Mon espace</a>
+        <a href="{{ route('profil') }}" data-transition>Mon profil</a>
+      @endif
   @if (auth()->user()->accueilGestion())
       <a href="{{ route(auth()->user()->accueilGestion()) }}" data-transition>Gestion</a>
   @endif

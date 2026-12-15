@@ -11,21 +11,11 @@
     $cetteSemaine = $lundi->isSameDay(\App\Models\TachePlanning::lundiDe(null));
 @endphp
 <main id="main-content" data-page="mon-planning">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs">
-        <a href="{{ route('home') }}" data-transition>Accueil</a>
-        <span aria-hidden="true">/</span>
-        <span>Mon planning</span>
-      </div>
-      <span class="eyebrow reveal">Espace professionnel</span>
-      <h1 class="display-title page-title" data-split-title>Mon planning</h1>
-      <p class="lead reveal">Notez ce que vous ferez cette semaine, puis cliquez sur « Tâche terminée » quand c’est fait. L’administratrice peut voir et vérifier.</p>
-    </div>
-  </section>
-
   <section class="section">
     <div class="container">
+      <h1 class="display-title page-title">Mon planning</h1>
+      <p class="lead" style="margin-bottom:22px">Notez ce que vous ferez cette semaine, puis cliquez sur « Tâche terminée » quand c’est fait.</p>
+
       @if (session('status'))
         <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p>{{ session('status') }}</p></div>
       @endif

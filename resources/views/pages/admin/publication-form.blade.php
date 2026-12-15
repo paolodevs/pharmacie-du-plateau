@@ -19,7 +19,7 @@
     </div>
   @endif
 
-  <form class="surface-card" method="POST" action="{{ $publication->exists ? route('publications.update', $publication) : route('publications.store') }}">
+  <form class="surface-card admin-publication-form" method="POST" action="{{ $publication->exists ? route('publications.update', $publication) : route('publications.store') }}">
     @csrf
     @if ($publication->exists)
       @method('PUT')
