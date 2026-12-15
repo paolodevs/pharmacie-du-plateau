@@ -6,14 +6,6 @@
 
 @section('content')
 <main id="main-content" data-page="connexion">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Connexion</span></div>
-      <span class="eyebrow reveal">Espace client</span>
-      <h1 class="display-title page-title" data-split-title>Connexion</h1>
-      <p class="lead reveal">Accédez à votre espace pour suivre vos demandes.</p>
-    </div>
-  </section>
   <section class="section">
     <div class="narrow">
       @if (session('status'))

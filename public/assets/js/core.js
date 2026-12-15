@@ -264,7 +264,23 @@
     nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
       toggle.setAttribute("aria-expanded", "false");
       nav.classList.remove("is-open");
+      toggle.setAttribute("aria-label", "Ouvrir le menu");
     }));
+    document.addEventListener("pointerdown", (event) => {
+      if (!nav.contains(event.target) && !toggle.contains(event.target)) {
+        toggle.setAttribute("aria-expanded", "false");
+        nav.classList.remove("is-open");
+        toggle.setAttribute("aria-label", "Ouvrir le menu");
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        toggle.setAttribute("aria-expanded", "false");
+        nav.classList.remove("is-open");
+        toggle.setAttribute("aria-label", "Ouvrir le menu");
+        toggle.focus();
+      }
+    });
   }
 
   function hideMissingImages() {

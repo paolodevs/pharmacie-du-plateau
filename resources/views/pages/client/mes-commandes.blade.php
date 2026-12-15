@@ -5,22 +5,9 @@
 
 @section('content')
 <main id="main-content" data-page="mes-commandes">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs">
-        <a href="{{ route('home') }}" data-transition>Accueil</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ route('espace-client') }}" data-transition>Espace client</a>
-        <span aria-hidden="true">/</span>
-        <span>Mes commandes</span>
-      </div>
-      <span class="eyebrow reveal">Espace client</span>
-      <h1 class="display-title page-title" data-split-title>Mes commandes</h1>
-      <p class="lead reveal">Les commandes en ligne ne sont pas disponibles.</p>
-    </div>
-  </section>
   <section class="section">
     <div class="narrow content-copy">
+      <h1 class="display-title page-title">Mes commandes</h1>
       <div class="notice notice-warning">
         <span class="notice-icon" aria-hidden="true">i</span>
         <p>Les commandes en ligne ne sont pas disponibles. Pour le miel : passez à la pharmacie ou appelez le 01 95 13 25 30. Pour savoir si un produit est disponible, faites une demande à l’équipe.</p>

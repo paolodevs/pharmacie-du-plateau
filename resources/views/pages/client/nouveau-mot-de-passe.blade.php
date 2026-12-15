@@ -6,14 +6,6 @@
 
 @section('content')
 <main id="main-content" data-page="nouveau-mot-de-passe">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Nouveau mot de passe</span></div>
-      <span class="eyebrow reveal">Espace client</span>
-      <h1 class="display-title page-title" data-split-title>Nouveau mot de passe</h1>
-      <p class="lead reveal">Choisissez un mot de passe d’au moins 8 caractères (12 pour le personnel de la pharmacie).</p>
-    </div>
-  </section>
   <section class="section">
     <div class="narrow">
       @if (session('status'))

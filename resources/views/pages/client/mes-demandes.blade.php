@@ -6,21 +6,6 @@
 
 @section('content')
 <main id="main-content" data-page="mes-demandes">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs">
-        <a href="{{ route('home') }}" data-transition>Accueil</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ route('espace-client') }}" data-transition>Espace client</a>
-        <span aria-hidden="true">/</span>
-        <span>Mes demandes</span>
-      </div>
-      <span class="eyebrow reveal">Espace client</span>
-      <h1 class="display-title page-title" data-split-title>Mes demandes</h1>
-      <p class="lead reveal">Envoyez une ordonnance ou demandez si un produit est disponible. L’équipe vous répond ici.</p>
-    </div>
-  </section>
-
   <section class="section">
     <div class="narrow">
       @if (session('status'))

@@ -6,20 +6,6 @@
 
 @section('content')
 <main id="main-content" data-page="mot-de-passe">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs"><a href="{{ route('home') }}" data-transition>Accueil</a><span aria-hidden="true">/</span><span>Mon mot de passe</span></div>
-      <span class="eyebrow reveal">Mon compte</span>
-      <h1 class="display-title page-title" data-split-title>Changer mon mot de passe</h1>
-      <p class="lead reveal">
-        @if ($obligatoire)
-          Votre mot de passe est provisoire : choisissez le vôtre pour continuer.
-        @else
-          Pour votre sécurité, vos autres appareils seront déconnectés après le changement.
-        @endif
-      </p>
-    </div>
-  </section>
   <section class="section">
     <div class="narrow">
       @if (session('status'))
