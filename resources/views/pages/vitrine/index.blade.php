@@ -71,15 +71,15 @@
                             </div>
                             <div class="hotspot-map"
                                     style="position:relative;max-width:600px;min-height:210px;margin-top:28px;">
-                                    <a class="hotspot" style="left:16%;top:24%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:16%;top:24%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Délivrance d’ordonnances"><span>Délivrance
                                             d’ordonnances</span></a>
-                                    <a class="hotspot" style="left:70%;top:16%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:70%;top:16%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Conseils pharmaceutiques"><span>Conseils
                                             pharmaceutiques</span></a>
-                                    <a class="hotspot" style="left:42%;top:60%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:42%;top:60%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Prise de tension"><span>Prise de tension</span></a>
-                                    <a class="hotspot" style="left:83%;top:70%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:83%;top:70%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Glycémie capillaire"><span>Glycémie capillaire</span></a>
                                 </div>
                         </div>

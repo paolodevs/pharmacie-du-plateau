@@ -37,7 +37,7 @@
   @if (auth()->user()->accueilGestion())
       <a href="{{ route(auth()->user()->accueilGestion()) }}" data-transition>Gestion</a>
   @endif
-      <a class="account-nav-action" href="{{ route('password.edit') }}" data-transition>Mot de passe</a>
+      <a class="account-nav-action" href="{{ route('password.edit') }}" data-transition>Modifier mon mot de passe</a>
       <form class="account-nav-form" method="POST" action="{{ route('logout') }}">@csrf<button class="button button-small" type="submit">Déconnexion</button></form>
     </nav>
 @endauth

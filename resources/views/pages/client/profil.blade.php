@@ -20,7 +20,7 @@
           <div class="field"><span class="muted small">Nom</span><p><strong>{{ $user->name }}</strong></p></div>
           <div class="field"><span class="muted small">Adresse e-mail</span><p><strong>{{ $user->email }}</strong></p></div>
           <p class="small muted">Les informations d’un compte du personnel sont gérées par l’administratrice.</p>
-          <p><a class="button button-secondary" href="{{ route('password.edit') }}" data-transition>Changer mon mot de passe</a></p>
+          <p><a class="button button-secondary" href="{{ route('password.edit') }}" data-transition>Modifier mon mot de passe</a></p>
           <form method="POST" action="{{ route('logout') }}">@csrf<button class="button button-secondary" type="submit">Me déconnecter</button></form>
         </div>
       @else
@@ -35,7 +35,7 @@
 
         <div class="form-panel" style="margin-top:20px">
           <h2 style="font-size:1.3rem">Mot de passe</h2>
-          <p><a class="button button-secondary" href="{{ route('password.edit') }}" data-transition>Changer mon mot de passe</a></p>
+          <p><a class="button button-secondary" href="{{ route('password.edit') }}" data-transition>Modifier mon mot de passe</a></p>
           <form method="POST" action="{{ route('logout') }}">@csrf<button class="button button-secondary" type="submit">Me déconnecter</button></form>
         </div>
 
