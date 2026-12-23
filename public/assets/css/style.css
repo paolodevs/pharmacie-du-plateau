@@ -172,12 +172,12 @@ p { margin: 0 0 1rem; }
 .story-panel[data-story-panel="0"].is-active {
     background:
         linear-gradient(90deg, rgba(255, 248, 239, .72) 0%, rgba(255, 248, 239, .38) 48%, rgba(255, 248, 239, .06) 100%),
-        url("/assets/images/au comptoire.jpg") center 52% / cover no-repeat;
+    url("../images/pharmacie/facade-vue-large.jpg") center 52% / cover no-repeat;
 }
 html[data-theme="dark"] .story-panel[data-story-panel="0"] {
     background:
         linear-gradient(90deg, rgba(15, 29, 20, .82) 0%, rgba(15, 29, 20, .38) 48%, rgba(15, 29, 20, .08) 100%),
-        url("/assets/images/au comptoire.jpg") center 52% / cover no-repeat;
+    url("../images/pharmacie/facade-vue-large.jpg") center 52% / cover no-repeat;
 }
 html[data-theme="dark"] .story-panel[data-story-panel="0"] .hero { background: transparent; }
 html[data-theme="dark"] .story-panel[data-story-panel="0"] .hero h1,
@@ -348,6 +348,11 @@ main[data-page="home"] .card-grid.two > .surface-card p {
 .horizontal-track .surface-card:nth-child(4) { transform: translateY(30px); }
 .horizontal-hint { display: flex; justify-content: space-between; align-items: center; padding: 12px 8px 0; color: var(--muted); font-size: 0.82rem; letter-spacing: .04em; }
 .horizontal-hint span:last-child { color: var(--orange-text); font-size: 1.2rem; }
+
+.pwa-install-button, .pwa-update-button { position: fixed; z-index: 120; right: 18px; box-shadow: var(--shadow); }
+.pwa-install-button { bottom: 18px; }
+.pwa-update-button { bottom: 72px; }
+@media (max-width: 600px) { .pwa-install-button, .pwa-update-button { right: 12px; } .pwa-install-button { bottom: 12px; } .pwa-update-button { bottom: 64px; } }
 
 /* Inner page hero and text */
 .page-hero { position: relative; display: grid; align-items: center; min-height: clamp(330px, 42vw, 520px); padding: clamp(42px, 7vw, 88px) 0; overflow: hidden; isolation: isolate; color: #fff; background-color: var(--green-deep); background-image: linear-gradient(90deg, rgba(10, 35, 22, .82) 0%, rgba(10, 35, 22, .58) 52%, rgba(10, 35, 22, .18) 100%), var(--page-hero-image, url("/assets/images/pharmacie/facade-vue-large.jpg")); background-position: center, center 58%; background-size: cover, cover; border: 0; }

@@ -3,12 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#15803d">
     <meta name="description" content="@yield('description', 'Pharmacie du Plateau au Bénin. Informations pratiques et ressources de prévention.')">
     <meta name="robots" content="@yield('robots', 'index, follow')">
     <title>@yield('title', 'Pharmacie du Plateau')</title>
     <link rel="icon" href="{{ asset('assets/favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/Logo-Pharmacie.png') }}">
     <script src="{{ asset('assets/js/config.js') }}" defer></script>
     <script src="{{ asset('assets/js/core.js') }}" defer></script>
     @stack('page-scripts')

@@ -18,8 +18,6 @@
                 <div class="story-stage">
                     <article class="story-panel is-active" data-story-panel="0" aria-label="1 sur 4 :Accueil">
                         <div class="hero">
-                            <div class="hero-art" aria-hidden="true"><img src="assets/images/Logo-Pharmacie.png" alt=""></div>
-
                             <div class="container">
                                 <div class="hero-copy" data-parallax="0.08">
                                     <span class="eyebrow">Pharmacie de proximité · Bénin</span>
@@ -53,7 +51,7 @@
                                         href="{{ route('contact') }}" data-transition>Accéder au contact</a></div>
                             </div>
                             <div class="banner-visual" aria-hidden="true">
-                                <img class="hero-art" src="assets/images/La pharmacienne.jpg" alt="La pharmacienne titulaire">
+                                <img class="hero-art" src="assets/images/La pharmacienne.png" alt="La pharmacienne titulaire">
                             </div>
                         </div>
                     </article>
