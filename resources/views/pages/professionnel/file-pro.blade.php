@@ -5,7 +5,7 @@
 @section('robots', 'noindex, nofollow')
 
 @section('content')
-<main id="main-content" data-page="file-pro">
+<main id="main-content" data-page="file-pro" data-file-pro>
   <section class="section">
     <div class="container">
       <h1 class="display-title page-title">Demandes à traiter</h1>
@@ -55,7 +55,7 @@
             <thead><tr><th scope="col">N°</th><th scope="col">Traitée le</th><th scope="col">Type</th><th scope="col">Client</th><th scope="col">Traitée par</th><th scope="col">Action</th></tr></thead>
             <tbody>
               @foreach ($traitees as $d)
-                <tr>
+                <tr data-demande-traitee="{{ $d->id }}">
                   <td>#{{ $d->id }}</td>
                   <td>{{ $d->traitee_le?->format('d/m H:i') }}</td>
                   <td>{{ $d->libelleType() }}</td>

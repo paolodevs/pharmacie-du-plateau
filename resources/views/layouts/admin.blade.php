@@ -3,11 +3,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#15803d">
+    <meta name="application-name" content="Pharmacie Le Plateau">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pharmacie Plateau">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="@yield('description', 'Espace de gestion de la Pharmacie du Plateau (démonstration).')">
     <title>@yield('title', 'Gestion · Pharmacie du Plateau')</title>
-    <link rel="icon" href="{{ asset('assets/favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('assets/images/Logo-Pharmacie.png') }}" type="image/png" sizes="968x968">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/Logo-Pharmacie.png') }}" sizes="180x180">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin-extra.css') }}">
     <script src="{{ asset('assets/js/config.js') }}" defer></script>
