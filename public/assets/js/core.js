@@ -566,6 +566,74 @@ const saved = localStorage.getItem(storageKey);
     }, 780);
   }
 
+  function setupPwa() {
+    if (!("serviceWorker" in navigator)) return;
+    var installPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      installPrompt = event;
+      var button = document.querySelector("[data-pwa-install]");
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.className = "button button-small pwa-install-button";
+        button.dataset.pwaInstall = "";
+        button.textContent = "Installer l’application";
+        document.body.appendChild(button);
+      }
+      button.hidden = false;
+      button.onclick = function () {
+        installPrompt.prompt();
+        installPrompt.userChoice.finally(function () {
+          installPrompt = null;
+          button.hidden = true;
+        });
+      };
+    });
+    window.addEventListener("appinstalled", function () {
+      var button = document.querySelector("[data-pwa-install]");
+      if (button) button.hidden = true;
+      showToast("Pharmacie du Plateau a été installée.", "success");
+    });
+    window.addEventListener("load", function () {
+      var rechargerApresActivation = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (rechargerApresActivation) window.location.reload();
+      });
+
+      var manifestLink = document.querySelector('link[rel="manifest"]');
+      var workerUrl = manifestLink ? new URL("sw.js", manifestLink.href).toString() : new URL("sw.js", document.baseURI).toString();
+      var workerScope = new URL(".", workerUrl).pathname;
+      navigator.serviceWorker.register(workerUrl, { scope: workerScope }).then(function (registration) {
+        function proposerMiseAJour() {
+          if (!registration.waiting || document.querySelector("[data-pwa-update]")) return;
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "button button-small pwa-update-button";
+          button.dataset.pwaUpdate = "";
+          button.textContent = "Actualiser l’application";
+          button.addEventListener("click", function () {
+            rechargerApresActivation = true;
+            registration.waiting.postMessage({ type: "SKIP_WAITING" });
+          });
+          document.body.appendChild(button);
+        }
+
+        proposerMiseAJour();
+        registration.addEventListener("updatefound", function () {
+          var worker = registration.installing;
+          if (!worker) return;
+          worker.addEventListener("statechange", function () {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              showToast("Une nouvelle version est disponible.", "info");
+              proposerMiseAJour();
+            }
+          });
+        });
+      }).catch(function () {});
+    });
+  }
+
   function init() {
     scrollY = window.scrollY || 0;
     window.addEventListener("scroll", () => { scrollY = window.scrollY || 0; requestFrameLoop(); }, { passive: true });
@@ -586,6 +654,7 @@ const saved = localStorage.getItem(storageKey);
     setupTransitions();
     setupActiveNav();
     setupPreloader();
+    setupPwa();
     document.querySelectorAll("[data-map-link]").forEach((link) => {
       if (config.contact?.mapUrl) link.href = config.contact.mapUrl;
       else { link.href = "#contact-a-confirmer"; link.addEventListener("click", () => showToast("Itinéraire à confirmer par la pharmacie.", "info")); }

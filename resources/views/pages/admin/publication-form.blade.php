@@ -19,7 +19,7 @@
     </div>
   @endif
 
-  <form class="surface-card" method="POST" action="{{ $publication->exists ? route('publications.update', $publication) : route('publications.store') }}">
+  <form class="surface-card admin-publication-form" method="POST" action="{{ $publication->exists ? route('publications.update', $publication) : route('publications.store') }}" enctype="multipart/form-data" data-publication-form>
     @csrf
     @if ($publication->exists)
       @method('PUT')
@@ -39,6 +39,30 @@
       <textarea id="contenu" name="contenu" maxlength="20000" required rows="16">{{ old('contenu', $publication->contenu) }}</textarea>
       @error('contenu')<p class="form-error">{{ $message }}</p>@enderror
     </div>
+    <fieldset class="admin-media-fieldset" data-media-fieldset>
+      <legend>Média de la publication</legend>
+      <p class="small muted">Choisissez une image ou une vidéo depuis votre appareil. Choisir un autre fichier remplace le précédent ; l’aperçu reste local et le fichier ne sera pas enregistré avant une intégration backend.</p>
+
+      <div class="admin-media-options">
+        <label class="admin-media-choice">
+          <span>Image</span>
+          <input type="file" name="image_publication" accept="image/jpeg,image/png,image/webp,image/avif" data-media-input="image">
+        </label>
+        <label class="admin-media-choice">
+          <span>Vidéo</span>
+          <input type="file" name="video_publication" accept="video/mp4,video/webm,video/ogg" data-media-input="video">
+        </label>
+      </div>
+
+      <div class="admin-media-preview" data-media-preview hidden>
+        <div class="admin-media-preview-head">
+          <strong data-media-type role="status" aria-live="polite">Type de média</strong>
+          <button class="button button-small button-secondary" type="button" data-media-remove>Supprimer le média</button>
+        </div>
+        <img data-media-image alt="Aperçu de l’image sélectionnée" hidden>
+        <video data-media-video controls hidden></video>
+      </div>
+    </fieldset>
     <div class="button-row">
       <button class="button" type="submit">Enregistrer en brouillon</button>
       <a class="button button-secondary" href="{{ route('admin-publications') }}">Annuler</a>

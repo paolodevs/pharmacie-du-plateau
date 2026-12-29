@@ -41,8 +41,8 @@
               <input type="hidden" name="horaires[{{ $numero }}][ouvert]" value="0">
               <label><input type="checkbox" name="horaires[{{ $numero }}][ouvert]" value="1" @checked($ouvert)> Ouvert</label>
             </td>
-            <td><input type="time" name="horaires[{{ $numero }}][ouverture]" value="{{ $ouverture }}" aria-label="Ouverture {{ $nomJour }}"></td>
-            <td><input type="time" name="horaires[{{ $numero }}][fermeture]" value="{{ $fermeture }}" aria-label="Fermeture {{ $nomJour }}"></td>
+            <td><input class="admin-hour-input" data-hour-input type="time" name="horaires[{{ $numero }}][ouverture]" value="{{ $ouverture }}" step="60" min="00:00" max="23:59" aria-label="Ouverture {{ $nomJour }}"></td>
+            <td><input class="admin-hour-input" data-hour-input type="time" name="horaires[{{ $numero }}][fermeture]" value="{{ $fermeture }}" step="60" min="00:00" max="23:59" aria-label="Fermeture {{ $nomJour }}"></td>
           </tr>
         @endforeach
       </tbody>
@@ -101,18 +101,46 @@
   <button class="button" type="submit">Enregistrer la garde</button>
 </form>
 
-<form class="form-panel" method="POST" action="{{ route('gardes.generer') }}" style="margin-top:24px">
+<form class="form-panel admin-duty-generation" method="POST" action="{{ route('gardes.generer') }}" style="margin-top:24px" data-annual-duty-form>
   @csrf
   <h3>Générer les gardes</h3>
-  <p class="muted">Indiquez le premier jour de la prochaine garde : les suivantes sont calculées selon l’intervalle choisi. Vous pourrez ensuite modifier ou supprimer chaque garde, par exemple pour suivre le calendrier de l’Ordre.</p>
-  <div class="field-grid">
-    <div class="field"><label for="gen-debut">Premier jour de garde</label><input id="gen-debut" type="date" name="debut" required></div>
-    <div class="field"><label for="gen-nombre">Nombre de gardes à créer</label><input id="gen-nombre" type="number" name="nombre" min="1" max="26" value="12" required></div>
+  <p class="muted">Préparez une année complète de gardes selon le cycle existant. Les valeurs ci-dessous seront utilisées lorsque l’intégration backend annuelle sera activée.</p>
+  <div class="admin-duty-period-grid">
+    <div class="field">
+      <label for="gen-periode-debut">Date de début de la période annuelle</label>
+      <input id="gen-periode-debut" type="date" name="periode_debut" required>
+    </div>
+    <div class="field">
+      <label for="gen-periode-fin">Date de fin de la période annuelle</label>
+      <input id="gen-periode-fin" type="date" name="periode_fin" required>
+    </div>
+    <div class="field">
+      <label for="gen-debut">Date de la première garde de l’année</label>
+      <input id="gen-debut" type="date" name="debut" required>
+    </div>
   </div>
+  <input type="hidden" name="nombre" value="0" data-duty-count>
   <div class="field-grid">
     <div class="field"><label for="gen-intervalle">Une garde toutes les … semaines</label><input id="gen-intervalle" type="number" name="intervalle_semaines" min="1" max="12" value="3" required></div>
     <div class="field"><label for="gen-duree">Durée de chaque garde (jours)</label><input id="gen-duree" type="number" name="duree_jours" min="1" max="14" value="7" required></div>
   </div>
+
+  <fieldset class="admin-duty-hours">
+    <legend>Plages horaires applicables pendant les gardes</legend>
+    <p class="small muted">Renseignez les horaires de début et de fin. Aucun horaire n’est imposé par défaut.</p>
+    <div class="field-grid">
+      <div class="field">
+        <label for="gen-garde-ouverture">Heure de début</label>
+        <input id="gen-garde-ouverture" type="time" name="garde_heure_debut" step="60" min="00:00" max="23:59">
+      </div>
+      <div class="field">
+        <label for="gen-garde-fermeture">Heure de fin</label>
+        <input id="gen-garde-fermeture" type="time" name="garde_heure_fin" step="60" min="00:00" max="23:59">
+      </div>
+    </div>
+  </fieldset>
+
+  <p class="small muted admin-duty-summary" data-duty-summary aria-live="polite">Sélectionnez la période annuelle et la première garde pour préparer le cycle.</p>
   <button class="button" type="submit">Générer</button>
 </form>
 @endsection

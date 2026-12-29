@@ -6,23 +6,11 @@
 
 @section('content')
 <main id="main-content" data-page="detail-pro">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs">
-        <a href="{{ route('home') }}" data-transition>Accueil</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ route('file-pro') }}" data-transition>Demandes</a>
-        <span aria-hidden="true">/</span>
-        <span>#{{ $demande->id }}</span>
-      </div>
-      <span class="eyebrow reveal">{{ $demande->libelleType() }}</span>
-      <h1 class="display-title page-title" data-split-title>Demande #{{ $demande->id }}</h1>
-      <p class="lead reveal">{{ $demande->client?->name }} · reçue le {{ $demande->created_at->format('d/m/Y à H:i') }} · {{ $demande->libelleStatut() }}</p>
-    </div>
-  </section>
-
   <section class="section">
     <div class="narrow">
+      <h1 class="display-title page-title">Demande #{{ $demande->id }}</h1>
+      <p class="lead" style="margin-bottom:22px">{{ $demande->libelleType() }} · {{ $demande->client?->name }} · reçue le {{ $demande->created_at->format('d/m/Y à H:i') }} · {{ $demande->libelleStatut() }}</p>
+
       @if (session('status'))
         <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p>{{ session('status') }}</p></div>
       @endif

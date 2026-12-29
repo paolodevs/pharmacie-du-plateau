@@ -5,22 +5,12 @@
 @section('robots', 'noindex, nofollow')
 
 @section('content')
-<main id="main-content" data-page="file-pro">
-  <section class="page-hero">
-    <div class="container">
-      <div class="breadcrumbs">
-        <a href="{{ route('home') }}" data-transition>Accueil</a>
-        <span aria-hidden="true">/</span>
-        <span>Espace professionnel</span>
-      </div>
-      <span class="eyebrow reveal">Espace professionnel</span>
-      <h1 class="display-title page-title" data-split-title>Demandes à traiter</h1>
-      <p class="lead reveal">Prenez une demande en charge pour la traiter : les autres employés voient alors qu’elle est occupée.</p>
-    </div>
-  </section>
-
+<main id="main-content" data-page="file-pro" data-file-pro>
   <section class="section">
     <div class="container">
+      <h1 class="display-title page-title">Demandes à traiter</h1>
+      <p class="lead" style="margin-bottom:22px">Prenez une demande en charge pour la traiter : les autres employés voient alors qu’elle est occupée.</p>
+
       @if (session('status'))
         <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p>{{ session('status') }}</p></div>
       @endif
@@ -65,7 +55,7 @@
             <thead><tr><th scope="col">N°</th><th scope="col">Traitée le</th><th scope="col">Type</th><th scope="col">Client</th><th scope="col">Traitée par</th><th scope="col">Action</th></tr></thead>
             <tbody>
               @foreach ($traitees as $d)
-                <tr>
+                <tr data-demande-traitee="{{ $d->id }}">
                   <td>#{{ $d->id }}</td>
                   <td>{{ $d->traitee_le?->format('d/m H:i') }}</td>
                   <td>{{ $d->libelleType() }}</td>

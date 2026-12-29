@@ -63,7 +63,7 @@
     </a>
     <a href="{{ route('password.edit') }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-      <span>Mon mot de passe</span>
+      <span>Modifier mon mot de passe</span>
     </a>
     <form method="POST" action="{{ route('logout') }}">
       @csrf

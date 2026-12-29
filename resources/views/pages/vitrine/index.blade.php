@@ -18,8 +18,6 @@
                 <div class="story-stage">
                     <article class="story-panel is-active" data-story-panel="0" aria-label="1 sur 4 :Accueil">
                         <div class="hero">
-                            <div class="hero-art" aria-hidden="true"><img src="assets/images/Logo-Pharmacie.png" alt=""></div>
-
                             <div class="container">
                                 <div class="hero-copy" data-parallax="0.08">
                                     <span class="eyebrow">Pharmacie de proximité · Bénin</span>
@@ -53,7 +51,7 @@
                                         href="{{ route('contact') }}" data-transition>Accéder au contact</a></div>
                             </div>
                             <div class="banner-visual" aria-hidden="true">
-                                <img class="hero-art" src="assets/images/La pharmacienne.jpg" alt="La pharmacienne titulaire">
+                                <img class="hero-art" src="assets/images/La pharmacienne.png" alt="La pharmacienne titulaire">
                             </div>
                         </div>
                     </article>
@@ -71,15 +69,15 @@
                             </div>
                             <div class="hotspot-map"
                                     style="position:relative;max-width:600px;min-height:210px;margin-top:28px;">
-                                    <a class="hotspot" style="left:16%;top:24%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:16%;top:24%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Délivrance d’ordonnances"><span>Délivrance
                                             d’ordonnances</span></a>
-                                    <a class="hotspot" style="left:70%;top:16%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:70%;top:16%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Conseils pharmaceutiques"><span>Conseils
                                             pharmaceutiques</span></a>
-                                    <a class="hotspot" style="left:42%;top:60%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:42%;top:60%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Prise de tension"><span>Prise de tension</span></a>
-                                    <a class="hotspot" style="left:83%;top:70%" href="{{ route('presentation') }}#services"
+                                    <a class="hotspot hotspot-label-left hotspot-mobile-row" style="left:83%;top:70%" href="{{ route('presentation') }}#services"
                                         data-transition aria-label="Glycémie capillaire"><span>Glycémie capillaire</span></a>
                                 </div>
                         </div>
