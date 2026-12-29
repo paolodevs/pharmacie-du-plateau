@@ -16,8 +16,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prependToGroup('web', \App\Http\Middleware\ModeEssaiLocal::class);
-
         // "role:admin" ou "role:admin,employe" dans les routes
         $middleware->alias([
             'role' => EnsureRole::class,
