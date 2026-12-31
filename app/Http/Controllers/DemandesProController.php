@@ -65,16 +65,27 @@ class DemandesProController extends Controller
 
         abort_unless($peutVoirDemandes || $peutVoirCommandes, 403);
 
-        $nouvelles = $peutVoirDemandes
-            ? Demande::where('statut', 'nouvelle')->orderByDesc('created_at')->limit(5)->get()
+        $demandesAlerteQuery = $peutVoirDemandes
+            ? Demande::query()->where(function ($query) use ($user): void {
+                $query->where('statut', 'nouvelle')
+                    ->orWhere(function ($queryAssignee) use ($user): void {
+                        $queryAssignee
+                            ->where('statut', 'en_cours')
+                            ->where('prise_par_id', $user->id);
+                    });
+            })
+            : null;
+        $totalDemandesAlerte = $demandesAlerteQuery?->count() ?? 0;
+        $demandesAlerte = $demandesAlerteQuery
+            ? (clone $demandesAlerteQuery)->orderByDesc('created_at')->limit(5)->get()
             : collect();
         $commandes = $peutVoirCommandes
             ? CommandeMiel::where('statut', 'en_attente')->orderByDesc('created_at')->limit(5)->get()
             : collect();
 
         return response()->json([
-            'total' => $peutVoirDemandes ? Demande::where('statut', 'nouvelle')->count() : 0,
-            'demandes' => $nouvelles->map(fn (Demande $d) => [
+            'total' => $totalDemandesAlerte,
+            'demandes' => $demandesAlerte->map(fn (Demande $d) => [
                 'id' => $d->id,
                 'type' => $d->libelleType(),
                 'quand' => $d->created_at->format('H:i'),

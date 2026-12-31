@@ -80,5 +80,6 @@
 
   <div id="site-toast" class="site-toast" role="status" aria-live="polite" aria-atomic="true"></div>
   @include('partials.alerte-demandes')
+  @include('partials.alerte-messagerie')
 </body>
 </html>

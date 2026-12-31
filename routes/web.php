@@ -12,6 +12,9 @@ use App\Http\Controllers\DemandesController;
 use App\Http\Controllers\DemandesProController;
 use App\Http\Controllers\HoraireGardeController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\MessagerieClientController;
+use App\Http\Controllers\MessagerieNotificationsController;
+use App\Http\Controllers\MessagerieProController;
 use App\Http\Controllers\MotDePasseController;
 use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PlanningEquipeController;
@@ -19,6 +22,7 @@ use App\Http\Controllers\PostesController;
 use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\PublicationController;
+use App\Http\Controllers\VerificationEmailController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -65,6 +69,16 @@ Route::post('/connexion', [AuthController::class, 'login'])->middleware(['guest'
 Route::post('/inscription', [AuthController::class, 'register'])->middleware(['guest', 'throttle:6,1'])->name('register.store');
 Route::post('/deconnexion', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+Route::middleware(['auth', 'role:client'])->group(function () {
+    Route::get('/verifier-email', [VerificationEmailController::class, 'notice'])->name('verification.notice');
+    Route::get('/verifier-email/{id}/{hash}', [VerificationEmailController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/verifier-email/renvoyer', [VerificationEmailController::class, 'send'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
 // Une seule porte d'entrée : le personnel se connecte aussi par /connexion (il est ensuite envoyé vers son espace)
 Route::redirect('/connexion-pro', '/connexion', 301)->name('connexion-pro');
 
@@ -74,21 +88,32 @@ Route::middleware('auth')->group(function () {
     Route::get('/mot-de-passe', [MotDePasseController::class, 'modifier'])->name('password.edit');
     Route::put('/mot-de-passe', [MotDePasseController::class, 'mettreAJour'])->middleware('throttle:6,1')->name('password.update');
 
-    Route::view('/espace-client', 'pages.client.espace-client')->name('espace-client');
-    // Mon profil : le client modifie ou supprime lui-même son compte
-    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
-    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
-    Route::delete('/profil', [ProfilController::class, 'destroy'])->middleware('throttle:5,1')->name('profil.destroy');
-    Route::middleware('role:client')->group(function () {
-        Route::get('/mes-commandes', [CommandeMielController::class, 'index'])->name('mes-commandes');
-        Route::post('/mes-commandes', [CommandeMielController::class, 'store'])->middleware('throttle:10,1')->name('mes-commandes.store');
+    Route::middleware('client.verified')->group(function () {
+        Route::view('/espace-client', 'pages.client.espace-client')->name('espace-client');
+        // Mon profil : le client modifie ou supprime lui-même son compte
+        Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+        Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+        Route::delete('/profil', [ProfilController::class, 'destroy'])->middleware('throttle:5,1')->name('profil.destroy');
+        Route::middleware('role:client')->group(function () {
+            Route::get('/mes-commandes', [CommandeMielController::class, 'index'])->name('mes-commandes');
+            Route::post('/mes-commandes', [CommandeMielController::class, 'store'])->middleware('throttle:10,1')->name('mes-commandes.store');
+        });
+        // Demandes (ordonnance / disponibilité d'un produit)
+        Route::get('/mes-demandes', [DemandesController::class, 'index'])->name('mes-demandes');
+        Route::post('/mes-demandes', [DemandesController::class, 'store'])->middleware('throttle:10,60')->name('mes-demandes.store');
+        Route::delete('/mes-demandes/{demande}', [DemandesController::class, 'destroy'])->whereNumber('demande')->name('mes-demandes.destroy');
+        Route::middleware('role:client')->group(function () {
+            Route::get('/messagerie', [MessagerieClientController::class, 'index'])->name('messagerie');
+            Route::post('/messagerie', [MessagerieClientController::class, 'store'])->middleware('throttle:10,60')->name('messagerie.store');
+            Route::get('/messagerie/{conversation}', [MessagerieClientController::class, 'show'])->whereNumber('conversation')->name('messagerie.show');
+            Route::post('/messagerie/{conversation}/messages', [MessagerieClientController::class, 'storeMessage'])->whereNumber('conversation')->middleware('throttle:10,60')->name('messagerie.messages.store');
+            Route::post('/messagerie/{conversation}/cloturer', [MessagerieClientController::class, 'close'])->whereNumber('conversation')->name('messagerie.close');
+        });
     });
-    // Demandes (ordonnance / disponibilité d'un produit)
-    Route::get('/mes-demandes', [DemandesController::class, 'index'])->name('mes-demandes');
-    Route::post('/mes-demandes', [DemandesController::class, 'store'])->middleware('throttle:10,60')->name('mes-demandes.store');
-    Route::delete('/mes-demandes/{demande}', [DemandesController::class, 'destroy'])->whereNumber('demande')->name('mes-demandes.destroy');
-    Route::redirect('/messagerie', '/mes-demandes')->name('messagerie');
 });
+Route::get('/messagerie/notifications', [MessagerieNotificationsController::class, 'index'])
+    ->middleware(['auth', 'client.verified', 'throttle:60,1'])
+    ->name('messagerie.notifications');
 
 // ---------- Espace professionnel : administratrice et employés ----------
 Route::middleware(['auth', 'role:admin,employe'])->group(function () {
@@ -116,6 +141,13 @@ Route::middleware(['auth', 'permission:demandes.repondre'])->group(function () {
     // Anciennes pages de démonstration : renvoient vers la vraie file
     Route::redirect('/detail-pro', '/file-pro')->name('detail-pro');
     Route::redirect('/notifications-pro', '/file-pro')->name('notifications-pro');
+
+    Route::get('/messagerie-pro', [MessagerieProController::class, 'index'])->name('messagerie-pro');
+    Route::get('/messagerie-pro/{conversation}', [MessagerieProController::class, 'show'])->whereNumber('conversation')->name('messagerie-pro.show');
+    Route::post('/messagerie-pro/{conversation}/prendre', [MessagerieProController::class, 'prendre'])->whereNumber('conversation')->name('messagerie-pro.prendre');
+    Route::post('/messagerie-pro/{conversation}/reprendre', [MessagerieProController::class, 'reprendre'])->whereNumber('conversation')->name('messagerie-pro.reprendre');
+    Route::post('/messagerie-pro/{conversation}/repondre', [MessagerieProController::class, 'repondre'])->whereNumber('conversation')->middleware('throttle:20,1')->name('messagerie-pro.repondre');
+    Route::post('/messagerie-pro/{conversation}/cloturer', [MessagerieProController::class, 'close'])->whereNumber('conversation')->name('messagerie-pro.close');
 });
 Route::get('/file-pro/alertes', [DemandesProController::class, 'alertes'])
     ->middleware(['auth', 'role:admin,employe', 'throttle:60,1'])

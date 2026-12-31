@@ -112,10 +112,30 @@
       })
       .then(function (json) {
         if (!json) { return; }
-        ajouterNouvelles(json.demandes || []);
+        var demandesActives = json.demandes || [];
+        ajouterNouvelles(demandesActives);
+        synchroniserDemandesActives(demandesActives);
         actualiserCommandes(json);
       })
       .catch(function () {});
+  }
+
+  function synchroniserDemandesActives(demandesActives) {
+    var idsActifs = demandesActives.map(function (demande) { return Number(demande.id); });
+    etatAlarme.demandes = etatAlarme.demandes.filter(function (demande) {
+      return idsActifs.indexOf(Number(demande.id)) !== -1;
+    });
+
+    if (!etatAlarme.demandes.length) {
+      etatAlarme.sonActif = false;
+      etatAlarme.fenetreOuverte = false;
+      arreterAlarmeSonore();
+      boite.hidden = true;
+    } else if (etatAlarme.fenetreOuverte) {
+      afficher(etatAlarme.demandes);
+    }
+
+    sauvegarderEtat();
   }
 
   function actualiserCommandes(json) {

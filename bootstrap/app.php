@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureClientEmailIsVerified;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\ForcerChangementMotDePasse;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'permission' => EnsurePermission::class,
+            'client.verified' => EnsureClientEmailIsVerified::class,
         ]);
 
         // Vérifié à chaque requête web : un compte désactivé est déconnecté immédiatement.

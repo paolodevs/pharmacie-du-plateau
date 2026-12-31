@@ -7,8 +7,8 @@
       <input id="media-image-{{ $prefixe }}" type="file" name="media_image" accept="image/jpeg,image/png,image/webp,image/avif" data-product-media-input="image">
     </label>
     <label class="admin-media-choice" for="media-video-{{ $prefixe }}">
-      <span>Vidéo (MP4, WebM ou MOV, 50 Mo max.)</span>
-      <input id="media-video-{{ $prefixe }}" type="file" name="media_video" accept="video/mp4,video/webm,video/quicktime" data-product-media-input="video">
+      <span>Vidéo (MP4 ou WebM, 100 Mo max.)</span>
+      <input id="media-video-{{ $prefixe }}" type="file" name="media_video" accept="video/mp4,video/webm,.mp4,.webm" data-product-media-input="video">
     </label>
   </div>
   @if ($produit?->media_path)

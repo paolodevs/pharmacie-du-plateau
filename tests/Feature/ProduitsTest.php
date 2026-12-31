@@ -206,7 +206,13 @@ class ProduitsTest extends TestCase
         $this->post(route('produits.store'), [
             'categorie' => 'catalogue',
             'nom' => 'Vidéo trop volumineuse',
-            'media_video' => UploadedFile::fake()->create('grosse.mp4', 51201, 'video/mp4'),
+            'media_video' => UploadedFile::fake()->create('grosse.mp4', 102401, 'video/mp4'),
+        ])->assertSessionHasErrors('media_video');
+
+        $this->post(route('produits.store'), [
+            'categorie' => 'catalogue',
+            'nom' => 'Format vidéo interdit',
+            'media_video' => UploadedFile::fake()->create('clip.mov', 100, 'video/quicktime'),
         ])->assertSessionHasErrors('media_video');
 
         $this->assertDatabaseCount('produits', 0);
@@ -231,6 +237,59 @@ class ProduitsTest extends TestCase
         $this->assertSame('Pot protégé', $formatAutre->fresh()->format);
         $this->assertSame(900, $formatAutre->fresh()->prix_fcfa);
         $this->assertSame('Miel cible', $mielCible->fresh()->nom);
+    }
+
+    public function test_un_miel_ne_peut_pas_perdre_son_dernier_format(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $miel = Produit::factory()->create([
+            'categorie' => 'miel',
+            'nom' => 'Miel avec un format',
+            'format' => 'Pot de 500 g',
+            'prix_fcfa' => 2500,
+        ]);
+        $format = $miel->formats()->create([
+            'format' => 'Pot de 500 g',
+            'prix_fcfa' => 2500,
+        ]);
+        $imagePath = UploadedFile::fake()->image('format.png')->storePublicly('formats-miel', 'public');
+        $format->forceFill(['image_path' => $imagePath])->save();
+
+        $this->actingAs($admin)->put(route('produits.update', $miel), [
+            'nom' => 'Miel modifié',
+            'formats_present' => '1',
+            'formats' => [],
+        ])->assertSessionHasErrors('formats');
+
+        $miel->refresh();
+        $this->assertSame('Miel avec un format', $miel->nom);
+        $this->assertSame('Pot de 500 g', $miel->format);
+        $this->assertSame(2500, $miel->prix_fcfa);
+        $this->assertSame(1, $miel->formats()->count());
+        $this->assertSame($format->fresh()->format, $miel->formats()->firstOrFail()->format);
+        Storage::disk('public')->assertExists($format->fresh()->image_path);
+    }
+
+    public function test_un_miel_garde_la_difference_entre_prix_nul_et_prix_zero(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $miel = Produit::factory()->create(['categorie' => 'miel', 'nom' => 'Miel avec prix variables']);
+        $formatSansPrix = $miel->formats()->create(['format' => 'Format sans prix', 'prix_fcfa' => null]);
+        $formatZero = $miel->formats()->create(['format' => 'Format gratuit test', 'prix_fcfa' => 0]);
+
+        $this->actingAs($admin)->put(route('produits.update', $miel), [
+            'nom' => 'Miel avec prix variables',
+            'formats_present' => '1',
+            'formats' => [
+                ['id' => $formatSansPrix->id, 'format' => 'Format sans prix', 'prix_fcfa' => null],
+                ['id' => $formatZero->id, 'format' => 'Format gratuit test', 'prix_fcfa' => 0],
+            ],
+        ])->assertRedirect(route('admin-catalogue'))->assertSessionHasNoErrors();
+
+        $this->assertNull($formatSansPrix->fresh()->prix_fcfa);
+        $this->assertSame(0, $formatZero->fresh()->prix_fcfa);
+        $this->assertNull($miel->fresh()->formats()->whereKey($formatSansPrix->id)->firstOrFail()->prix_fcfa);
     }
 
     public function test_un_miel_persiste_tous_ses_formats_et_prix_et_affiche_les_variantes_publiquement(): void

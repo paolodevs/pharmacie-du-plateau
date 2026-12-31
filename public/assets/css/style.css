@@ -2408,3 +2408,14 @@ main[data-page="article-prevention"] .article-related-link img {
 }
 
 .story-panel[data-story-panel="2"] .panel-copy h1 { font-size: clamp(2.8rem, 4.5vw, 4rem); }
+
+.messagerie-list,
+.messagerie-thread { display: grid; gap: 14px; margin-top: 18px; }
+.messagerie-card__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.messagerie-card__heading h3 { margin: 0; }
+.messagerie-message { min-width: 0; padding: 16px 18px; border: 1px solid var(--line, rgba(120,120,120,.3)); border-radius: 14px; background: var(--surface, rgba(120,120,120,.08)); }
+.messagerie-message--client { border-inline-start: 4px solid var(--accent, #15803d); }
+.messagerie-message--personnel { border-inline-start: 4px solid #e89432; }
+.messagerie-message__meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; font-size: .9rem; }
+.messagerie-message__body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-messagerie-count][hidden] { display: none; }

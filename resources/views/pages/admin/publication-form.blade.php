@@ -65,7 +65,7 @@
         </label>
         <label class="admin-media-choice">
           <span>Vidéo</span>
-          <input type="file" name="video_publication" accept="video/mp4,video/webm,video/ogg" data-media-input="video">
+          <input type="file" name="video_publication" accept="video/mp4,video/webm,.mp4,.webm" data-media-input="video">
         </label>
       </div>
 

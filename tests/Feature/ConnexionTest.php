@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\JournalAction;
 use App\Models\User;
+use App\Notifications\VerificationAdresseEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ConnexionTest extends TestCase
@@ -45,6 +47,8 @@ class ConnexionTest extends TestCase
 
     public function test_l_inscription_cree_toujours_un_client_meme_si_le_formulaire_demande_admin(): void
     {
+        Notification::fake();
+
         $this->post(route('register.store'), [
             'name' => 'Pirate',
             'email' => 'pirate@example.com',
@@ -53,12 +57,14 @@ class ConnexionTest extends TestCase
             'accepte_conditions' => '1',
             'role' => 'admin',
             'actif' => 0,
-        ])->assertRedirect(route('espace-client'));
+        ])->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'pirate@example.com')->first();
         $this->assertSame('client', $user->role);
         $this->assertTrue($user->actif);
         $this->assertNotNull($user->conditions_acceptees_le);
+        $this->assertNull($user->email_verified_at);
+        Notification::assertSentTo($user, VerificationAdresseEmail::class);
     }
 
     public function test_l_inscription_exige_d_accepter_les_conditions(): void

@@ -50,6 +50,23 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (Schema::hasTable('produit_formats') && DB::table('produit_formats')->exists()) {
+            throw new RuntimeException('Rollback refusé : produit_formats contient des formats, prix ou références d’image qui seraient supprimés.');
+        }
+
+        if (Schema::hasTable('produits')
+            && Schema::hasColumn('produits', 'media_path')
+            && Schema::hasColumn('produits', 'media_type')
+            && DB::table('produits')->where(function ($query): void {
+                $query->whereNotNull('media_path')->orWhereNotNull('media_type');
+            })->exists()) {
+            throw new RuntimeException('Rollback refusé : produits contient des références aux médias qui seraient supprimées.');
+        }
+
+        if (Schema::hasTable('commandes_miel')) {
+            throw new RuntimeException('Rollback refusé : commandes_miel dépend de produit_formats. Restaurez une sauvegarde cohérente ou gérez d’abord les migrations dépendantes.');
+        }
+
         Schema::dropIfExists('produit_formats');
 
         Schema::table('produits', function (Blueprint $table) {

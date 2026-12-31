@@ -59,6 +59,7 @@ class ComptesTest extends TestCase
         $marie = User::where('email', 'marie@example.com')->first();
         $this->assertSame('employe', $marie->role);
         $this->assertTrue($marie->actif);
+        $this->assertNotNull($marie->email_verified_at);
         $this->assertTrue(Hash::check('unmotdepassesolide1', $marie->password));
         $this->assertDatabaseHas('journal_actions', ['action' => 'compte.cree', 'user_id' => $admin->id, 'cible_id' => $marie->id]);
     }

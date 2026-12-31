@@ -8,6 +8,11 @@
 <main id="main-content" data-page="espace-client">
   <section class="section">
     <div class="container">
+@endverbatim
+      @if (session('status'))
+        <div class="notice" style="margin-bottom:20px" role="status"><span class="notice-icon">i</span><p>{{ session('status') }}</p></div>
+      @endif
+@verbatim
       <div class="dashboard-top" style="margin-top:25px">
         <div>
           <span class="eyebrow">Bienvenue</span>

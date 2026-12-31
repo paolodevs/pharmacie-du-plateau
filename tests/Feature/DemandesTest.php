@@ -239,6 +239,30 @@ class DemandesTest extends TestCase
         $this->actingAs($this->employe())->getJson(route('demandes.alertes'))->assertJsonPath('total', 0);
     }
 
+    public function test_une_demande_transferee_declenche_l_alerte_du_nouveau_responsable_seul(): void
+    {
+        $ancien = $this->employe();
+        $nouveau = $this->employe();
+        $tiers = $this->employe();
+        $demande = $this->demande($this->client(), [
+            'statut' => 'en_cours',
+            'prise_par_id' => $nouveau->id,
+        ]);
+
+        $this->actingAs($nouveau)->getJson(route('demandes.alertes'))
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('demandes.0.id', $demande->id);
+
+        $this->actingAs($ancien)->getJson(route('demandes.alertes'))
+            ->assertOk()
+            ->assertJsonPath('total', 0);
+
+        $this->actingAs($tiers)->getJson(route('demandes.alertes'))
+            ->assertOk()
+            ->assertJsonPath('total', 0);
+    }
+
     public function test_une_seule_personne_peut_prendre_la_demande(): void
     {
         $d = $this->demande($this->client());

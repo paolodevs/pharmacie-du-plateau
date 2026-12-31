@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\ComptesArchive;
 use App\Models\User;
+use App\Notifications\VerificationAdresseEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ProfilTest extends TestCase
@@ -31,6 +33,7 @@ class ProfilTest extends TestCase
 
     public function test_changer_l_e_mail_demande_le_mot_de_passe(): void
     {
+        Notification::fake();
         $client = User::factory()->create(['email' => 'zoe@example.com']);
 
         $this->actingAs($client)->put(route('profil.update'), ['name' => 'Zoe', 'email' => 'nouvelle@example.com'])
@@ -40,8 +43,10 @@ class ProfilTest extends TestCase
         $this->assertSame('zoe@example.com', $client->fresh()->email);
 
         $this->actingAs($client)->put(route('profil.update'), ['name' => 'Zoe', 'email' => 'nouvelle@example.com', 'current_password' => 'password'])
-            ->assertSessionHasNoErrors();
+            ->assertRedirect(route('verification.notice'));
         $this->assertSame('nouvelle@example.com', $client->fresh()->email);
+        $this->assertNull($client->fresh()->email_verified_at);
+        Notification::assertSentTo($client, VerificationAdresseEmail::class);
     }
 
     public function test_l_e_mail_d_un_autre_compte_est_refuse(): void
@@ -114,6 +119,7 @@ class ProfilTest extends TestCase
 
     public function test_un_client_supprime_peut_se_reinscrire_avec_la_meme_adresse(): void
     {
+        Notification::fake();
         $client = User::factory()->create(['email' => 'zoe@example.com']);
         $this->actingAs($client)->delete(route('profil.destroy'), ['mot_de_passe_suppression' => 'password']);
 
@@ -123,11 +129,12 @@ class ProfilTest extends TestCase
             'password' => 'motdepasse1',
             'password_confirmation' => 'motdepasse1',
             'accepte_conditions' => '1',
-        ])->assertRedirect(route('espace-client'));
+        ])->assertRedirect(route('verification.notice'));
 
         $nouveau = User::where('email', 'zoe@example.com')->first();
         $this->assertNotSame($client->id, $nouveau->id);
         $this->assertTrue(Hash::check('motdepasse1', $nouveau->password));
+        $this->assertNull($nouveau->email_verified_at);
         $this->assertDatabaseCount('comptes_archives', 1);
     }
 

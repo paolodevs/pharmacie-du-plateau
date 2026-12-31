@@ -95,7 +95,7 @@
                 <div class="admin-media-preview" data-honey-image-preview hidden><div class="admin-media-preview-head"><strong data-honey-image-label>Image sélectionnée</strong><button class="button button-small button-secondary" type="button" data-honey-image-remove>Retirer</button></div><img data-honey-image alt="Aperçu de l’image du format" hidden></div>
                 <label class="admin-checkbox admin-honey-remove-image"><input type="checkbox" name="formats[{{ $index }}][remove_image]" value="1"> Supprimer l’image enregistrée</label>
               </div>
-              <button class="button button-small button-secondary" type="button" data-honey-remove aria-label="Supprimer ce format">Supprimer ce format</button>
+              <button class="button button-small button-secondary" type="button" data-honey-remove aria-label="Supprimer ce format" @if ($produit->formats->count() === 1) disabled title="Un miel doit conserver au moins un format." @endif>Supprimer ce format</button>
             </div>
           @endforeach
         </div>

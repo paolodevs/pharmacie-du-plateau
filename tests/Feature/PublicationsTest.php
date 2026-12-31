@@ -243,7 +243,14 @@ class PublicationsTest extends TestCase
             'titre' => 'Vidéo trop volumineuse',
             'resume' => 'Résumé',
             'contenu' => 'Contenu',
-            'video_publication' => UploadedFile::fake()->create('video-trop-grande.webm', 100, 'video/webm')->size(51201),
+            'video_publication' => UploadedFile::fake()->create('video-trop-grande.webm', 100, 'video/webm')->size(102401),
+        ])->assertSessionHasErrors('video_publication');
+
+        $this->from(route('publications.create'))->post(route('publications.store'), [
+            'titre' => 'Format vidéo interdit',
+            'resume' => 'Résumé',
+            'contenu' => 'Contenu',
+            'video_publication' => UploadedFile::fake()->create('video.ogv', 100, 'video/ogg'),
         ])->assertSessionHasErrors('video_publication');
 
         $this->from(route('publications.create'))->post(route('publications.store'), [

@@ -89,6 +89,13 @@ class AdminCatalogueController extends Controller
         $donnees = $request->validated();
         $formatsFournis = array_key_exists('formats', $donnees) || $request->boolean('formats_present');
         $formats = $donnees['formats'] ?? [];
+
+        if ($produit->categorie === 'miel' && $formatsFournis && $formats === []) {
+            throw ValidationException::withMessages([
+                'formats' => 'Un miel doit conserver au moins un format.',
+            ]);
+        }
+
         $attributs = $this->attributsProduit($donnees);
         $anciensChemins = [];
         $nouveauxChemins = [];

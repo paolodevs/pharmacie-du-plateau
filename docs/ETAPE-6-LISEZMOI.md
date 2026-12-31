@@ -18,6 +18,7 @@
 **Suppressions automatiques**
 - Compte client supprimé → ses demandes et fichiers sont supprimés.
 - `php artisan demandes:purger` (planifié chaque jour) : supprime les ordonnances **jamais traitées** après `ORDONNANCE_JOURS` jours (7 par défaut) et les demandes traitées après `DEMANDES_CONSERVATION_MOIS` mois (12 par défaut). Valeurs **provisoires** à valider avec la pharmacienne.
+- La messagerie privée décrite ci-dessous est indépendante : la fermeture du compte archive/anonymise le compte, mais ne supprime pas ses conversations ni leurs messages.
 
 ## Corrections de l'audit incluses
 - Désactiver un compte / changer un rôle annule aussi les cookies « se souvenir de moi ».
@@ -56,3 +57,21 @@ Si le collègue refait ces layouts, il doit garder ces lignes. Le test `l alerte
 - Ajouter à la page Confidentialité un paragraphe « Ordonnances et demandes » : finalité, qui les voit, suppression dès le traitement, délai, droit de retrait. (Je rédige le texte dès que ces durées sont fixées.)
 - Le vrai lien WhatsApp du médecin.
 - Production : le cron `php artisan schedule:run` (chaque minute) est nécessaire pour la purge.
+
+## Messagerie privée client-pharmacie
+
+La messagerie est distincte des demandes, ordonnances et commandes. Elle contient uniquement des messages texte ; aucun fichier joint n'est accepté.
+
+- Un client dont l'adresse e-mail est vérifiée peut démarrer une conversation, consulter son historique, répondre ou clôturer.
+- Une conversation clôturée enregistre l'auteur et la date. Elle est définitive : aucun message ne peut y être ajouté et elle ne peut pas être rouverte. Un nouveau contact crée une nouvelle conversation.
+- Tous les employés actifs disposant de `demandes.repondre` et l'administratrice peuvent consulter et prendre en charge les conversations. La personne responsable est affichée ; une réponse d'un employé exige qu'il soit responsable, tandis que l'administratrice conserve son accès habituel.
+- Les notifications dans l'application et par e-mail ne contiennent jamais le texte ni un aperçu du message. Les messages non lus sont calculés séparément pour chaque utilisateur du personnel ; la lecture par un employé ne les marque pas comme lus pour ses collègues.
+- Les statuts évoluent ainsi : premier message `envoyee` ; prise en charge `en_cours` ; réponse du personnel `reponse_disponible` ; après lecture par le client, `en_attente` si une précision est demandée, sinon `en_cours` ; réponse du client à une demande de précision `en_cours`. Une conversation clôturée est terminale.
+- Les écrans affichent les horaires de la pharmacie, précisent que les réponses ne sont pas immédiates et avertissent que la messagerie ne traite pas les urgences et ne fournit ni diagnostic ni prescription automatisés.
+- La fermeture du compte conserve les conversations et messages. Les liens vers le compte restent anonymisables ; les messages eux-mêmes ne sont pas effacés. Aucune purge automatique de messagerie n'est configurée : la durée de conservation doit être validée avant la mise en production.
+
+### Migration et retour arrière
+
+Les migrations `create_conversations_table`, `create_messages_table` et `create_message_reads_table` créent les conversations, les messages et les reçus de lecture. Aucune migration ne doit être lancée avant validation et sauvegarde de la base.
+
+Un rollback de ces migrations supprime définitivement les reçus de lecture, les messages et les conversations créés depuis leur installation. Il n'existe pas de restauration automatique de ces contenus après `migrate:rollback` ; il faut restaurer une sauvegarde prise avant le rollback. Les migrations doivent donc être annulées uniquement après sauvegarde vérifiée et décision explicite sur la conservation des conversations.

@@ -24,12 +24,13 @@ class ProfilController extends Controller
     public function update(Request $request)
     {
         $user = $this->clientConnecte($request);
+        $emailChanged = strtolower((string) $request->input('email')) !== strtolower($user->email);
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             // Le mot de passe n'est demandé que pour changer l'adresse e-mail (elle sert à se connecter).
-            'current_password' => [Rule::requiredIf(fn () => strtolower((string) $request->input('email')) !== strtolower($user->email)), 'nullable', 'current_password'],
+            'current_password' => [Rule::requiredIf(fn () => $emailChanged), 'nullable', 'current_password'],
         ], [
             'name.required' => 'Indiquez votre nom.',
             'email.required' => 'Indiquez votre adresse e-mail.',
@@ -39,7 +40,17 @@ class ProfilController extends Controller
             'current_password.current_password' => 'Le mot de passe actuel est incorrect.',
         ]);
 
-        $user->fill($request->only('name', 'email'))->save();
+        $user->fill($request->only('name', 'email'));
+
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+            $user->save();
+            $user->sendEmailVerificationNotification();
+
+            return redirect()->route('verification.notice')->with('status', 'Votre nouvelle adresse doit être vérifiée. Un lien vient de vous être envoyé.');
+        }
+
+        $user->save();
 
         return back()->with('status', 'Vos informations ont été mises à jour.');
     }

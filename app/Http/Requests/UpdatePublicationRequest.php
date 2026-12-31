@@ -19,7 +19,7 @@ class UpdatePublicationRequest extends FormRequest
             'resume' => ['required', 'string', 'max:500'],
             'contenu' => ['required', 'string', 'max:20000'],
             'image_publication' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp,avif', 'max:10240'],
-            'video_publication' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/ogg', 'max:51200'],
+            'video_publication' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'extensions:mp4,webm', 'max:102400'],
             'supprimer_media' => ['sometimes', 'boolean'],
         ];
     }
@@ -48,8 +48,9 @@ class UpdatePublicationRequest extends FormRequest
             'image_publication.mimes' => 'L’image doit être au format JPEG, PNG, WebP ou AVIF.',
             'image_publication.max' => 'L’image ne peut pas dépasser 10 Mo.',
             'video_publication.file' => 'Le fichier vidéo sélectionné est invalide.',
-            'video_publication.mimetypes' => 'La vidéo doit être au format MP4, WebM ou Ogg.',
-            'video_publication.max' => 'La vidéo ne peut pas dépasser 50 Mo.',
+            'video_publication.mimetypes' => 'La vidéo doit être au format MP4 ou WebM.',
+            'video_publication.extensions' => 'La vidéo doit avoir l’extension MP4 ou WebM.',
+            'video_publication.max' => 'La vidéo ne peut pas dépasser 100 Mo.',
             'supprimer_media.boolean' => 'La demande de suppression du média est invalide.',
         ];
     }

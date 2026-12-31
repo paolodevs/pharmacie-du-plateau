@@ -396,10 +396,26 @@
         if (legacyPrice) legacyPrice.value = firstPrice ? firstPrice.value : "";
       }
 
+      function syncRemoveButtons() {
+        var rows = container.querySelectorAll("[data-honey-format-row]");
+        rows.forEach(function (formatRow) {
+          var removeButton = formatRow.querySelector("[data-honey-remove]");
+          if (!removeButton) return;
+          removeButton.disabled = rows.length === 1;
+          if (rows.length === 1) {
+            removeButton.title = "Un miel doit conserver au moins un format.";
+          } else {
+            removeButton.removeAttribute("title");
+          }
+        });
+      }
+
       row.querySelector("[data-honey-remove]").addEventListener("click", function () {
+        if (container.querySelectorAll("[data-honey-format-row]").length === 1) return;
         clearImagePreview();
         row.remove();
         syncLegacyFields();
+        syncRemoveButtons();
       });
 
       imageInput.addEventListener("change", function () {
@@ -418,6 +434,7 @@
       formatInput.addEventListener("input", syncLegacyFields);
       priceInput.addEventListener("input", syncLegacyFields);
       syncLegacyFields();
+      syncRemoveButtons();
     }
 
     function createFormatRow(container, index) {

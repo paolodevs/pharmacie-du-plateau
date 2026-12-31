@@ -31,7 +31,7 @@ class StoreProduitRequest extends FormRequest
             'formats.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'extensions:jpg,jpeg,png,webp,avif', 'max:10240'],
             'formats.*.remove_image' => ['sometimes', 'boolean'],
             'media_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'extensions:jpg,jpeg,png,webp,avif', 'max:10240'],
-            'media_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'extensions:mp4,webm,mov', 'max:51200'],
+            'media_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'extensions:mp4,webm', 'max:102400'],
             'supprimer_media' => ['sometimes', 'boolean'],
         ];
     }
@@ -67,6 +67,9 @@ class StoreProduitRequest extends FormRequest
             'position.integer' => 'La position doit être un nombre entier.',
             'position.between' => 'La position doit être comprise entre 0 et 9 999.',
             'visible.boolean' => 'La visibilité indiquée est invalide.',
+            'media_video.mimetypes' => 'La vidéo doit être au format MP4 ou WebM.',
+            'media_video.extensions' => 'La vidéo doit avoir l’extension MP4 ou WebM.',
+            'media_video.max' => 'La vidéo ne peut pas dépasser 100 Mo.',
         ];
     }
 }

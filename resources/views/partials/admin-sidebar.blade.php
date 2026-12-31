@@ -8,6 +8,9 @@
             ['mon-planning', 'Mon planning', 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9', 'personnel'],
             ['planning-equipe', 'Planning de l’équipe', 'M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM21 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'equipe'],
         ],
+        'Relations clients' => [
+            ['messagerie-pro', 'Messagerie', 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z', 'demandes.repondre'],
+        ],
         'Contenus' => [
             ['admin-planning', 'Horaires & gardes', 'M3.5 10h17M8 3v4M16 3v4M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'horaires.gerer'],
             ['admin-publications', 'Publications', 'M7 8h10M7 12h10M7 16h6M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'publications.gerer'],
@@ -51,7 +54,7 @@
       @foreach ($links as [$href, $label, $icon, $acces])
         <a href="{{ route($href) }}" @if (request()->routeIs($href)) aria-current="page" @endif>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ $icon }}"/></svg>
-          <span>{{ $label }}</span>
+          <span>{{ $label }}</span>@if ($href === 'messagerie-pro') <span class="badge" data-messagerie-count hidden></span>@endif
         </a>
       @endforeach
     @endforeach

@@ -48,12 +48,13 @@ class PagesPubliquesTest extends TestCase
             ->assertDontSee('Disponible au retrait');
     }
 
-    public function test_messagerie_redirige_vers_mes_demandes_dans_le_groupe_authentifie(): void
+    public function test_messagerie_est_reservee_aux_clients_connectes_et_verifies(): void
     {
         $this->get(route('messagerie'))->assertRedirect(route('login'));
         $this->actingAs(User::factory()->create())
             ->get(route('messagerie'))
-            ->assertRedirect('/mes-demandes');
+            ->assertOk()
+            ->assertSee('Ma messagerie');
     }
 
     public function test_la_route_de_transmission_est_supprimee_et_contact_reste_informatif(): void

@@ -49,7 +49,9 @@ class DemandeTransfertTest extends TestCase
             ->assertDontSee($motif, false)
             ->assertSee('Historique des transferts');
         $this->actingAs($nouveauResponsable)->getJson(route('demandes.alertes'))
-            ->assertJsonPath('total', 0);
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('demandes.0.id', $demande->id)
+            ->assertJsonPath('demandes.0.type', 'Disponibilité d’un produit');
     }
 
     public function test_l_administratrice_peut_transferer_une_demande_en_cours(): void

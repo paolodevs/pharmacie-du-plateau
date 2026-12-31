@@ -39,8 +39,9 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $user->sendEmailVerificationNotification();
 
-        return redirect()->route('espace-client');
+        return redirect()->route('verification.notice');
     }
 
     public function login(Request $request)
@@ -68,6 +69,10 @@ class AuthController extends Controller
 
         if ($user->estPersonnel()) {
             JournalAction::enregistrer('connexion');
+        }
+
+        if ($user->role === 'client' && ! $user->hasVerifiedEmail()) {
+            return redirect()->intended(route('verification.notice'));
         }
 
         // Retourne à la page demandée avant la connexion, sinon à l'accueil du rôle (admin, employé ou client).

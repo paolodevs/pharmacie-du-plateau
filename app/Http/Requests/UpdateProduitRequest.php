@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Produit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -36,7 +37,7 @@ class UpdateProduitRequest extends FormRequest
             'formats.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'extensions:jpg,jpeg,png,webp,avif', 'max:10240'],
             'formats.*.remove_image' => ['sometimes', 'boolean'],
             'media_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'extensions:jpg,jpeg,png,webp,avif', 'max:10240'],
-            'media_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'extensions:mp4,webm,mov', 'max:51200'],
+            'media_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'extensions:mp4,webm', 'max:102400'],
             'supprimer_media' => ['sometimes', 'boolean'],
         ];
     }
@@ -47,6 +48,16 @@ class UpdateProduitRequest extends FormRequest
             function (Validator $validator): void {
                 if ($this->hasFile('media_image') && $this->hasFile('media_video')) {
                     $validator->errors()->add('media_image', 'Choisissez une image ou une vidéo, mais pas les deux.');
+                }
+
+                $produit = $this->route('produit');
+                $formatsFournis = array_key_exists('formats', $this->all()) || $this->boolean('formats_present');
+
+                if ($produit instanceof Produit
+                    && $produit->categorie === 'miel'
+                    && $formatsFournis
+                    && (! is_array($this->input('formats')) || count($this->input('formats')) < 1)) {
+                    $validator->errors()->add('formats', 'Un miel doit conserver au moins un format.');
                 }
             },
         ];
@@ -65,6 +76,9 @@ class UpdateProduitRequest extends FormRequest
             'position.integer' => 'La position doit être un nombre entier.',
             'position.between' => 'La position doit être comprise entre 0 et 9 999.',
             'visible.boolean' => 'La visibilité indiquée est invalide.',
+            'media_video.mimetypes' => 'La vidéo doit être au format MP4 ou WebM.',
+            'media_video.extensions' => 'La vidéo doit avoir l’extension MP4 ou WebM.',
+            'media_video.max' => 'La vidéo ne peut pas dépasser 100 Mo.',
         ];
     }
 }

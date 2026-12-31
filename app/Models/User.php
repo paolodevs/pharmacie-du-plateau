@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Notifications\ReinitialisationMotDePasse;
+use App\Notifications\VerificationAdresseEmail;
 use App\Support\Permissions;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +23,10 @@ use Illuminate\Validation\Rules\Password;
 // "role" et "actif" ne sont volontairement PAS remplissables : ils ne se changent que par le code, jamais par un formulaire.
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmailContract
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, MustVerifyEmailTrait, Notifiable;
 
     public const ROLES = ['admin', 'employe', 'client'];
 
@@ -52,6 +55,26 @@ class User extends Authenticatable
     public function poste(): BelongsTo
     {
         return $this->belongsTo(Poste::class);
+    }
+
+    public function conversationsClient(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'client_id');
+    }
+
+    public function conversationsResponsable(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'responsable_id');
+    }
+
+    public function messagesEnvoyes(): HasMany
+    {
+        return $this->hasMany(Message::class, 'auteur_id');
+    }
+
+    public function lecturesMessages(): HasMany
+    {
+        return $this->hasMany(MessageRead::class);
     }
 
     /**
@@ -254,6 +277,11 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ReinitialisationMotDePasse($token));
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerificationAdresseEmail);
     }
 
     /** Nom de la route où l'on arrive après la connexion, selon le rôle. */
