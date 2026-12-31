@@ -12,6 +12,7 @@
             ['admin-planning', 'Horaires & gardes', 'M3.5 10h17M8 3v4M16 3v4M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'horaires.gerer'],
             ['admin-publications', 'Publications', 'M7 8h10M7 12h10M7 16h6M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'publications.gerer'],
             ['admin-catalogue', 'Miel & catalogue', 'M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8', 'catalogue.gerer'],
+            ['admin-commandes-miel', 'Commandes de miel', 'M6 3h12l2 5H4l2-5ZM4 8v12h16V8M9 12h6', 'catalogue.gerer'],
         ],
         'Accès et traçabilité' => [
             ['admin-clients', 'Clients', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0', 'admin'],

@@ -7,6 +7,8 @@ use App\Models\Publication;
 use App\Models\User;
 use Database\Seeders\PublicationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -74,13 +76,19 @@ class PublicationsTest extends TestCase
 
     public function test_un_employe_sans_permission_ne_peut_pas_gerer_les_publications_et_un_employe_autorise_le_peut(): void
     {
+        Storage::fake('public');
+
+        $this->get(route('admin-publications'))->assertRedirect(route('login'));
+
         $sansPermission = User::factory()->employe()->create();
         $this->actingAs($sansPermission)->get(route('admin-publications'))->assertForbidden();
         $this->post(route('publications.store'), [
             'titre' => 'Refusée',
             'resume' => 'Résumé',
             'contenu' => 'Contenu',
+            'image_publication' => UploadedFile::fake()->image('refusee.jpg'),
         ])->assertForbidden();
+        $this->assertSame([], Storage::disk('public')->allFiles('publications'));
 
         $employeAutorise = User::factory()->employe()->create();
         $employeAutorise->forceFill(['permissions' => ['publications.gerer']])->save();
@@ -95,6 +103,195 @@ class PublicationsTest extends TestCase
         $publication = Publication::query()->where('titre', 'Publication de test')->firstOrFail();
         $this->assertSame('brouillon', $publication->statut);
         $this->assertNull($publication->publie_le);
+        $this->assertNull($publication->media_path);
+    }
+
+    public function test_une_image_est_enregistree_et_affichee_sur_la_page_publique(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('publications.store'), [
+            'titre' => 'Publication avec image',
+            'resume' => 'Résumé de publication',
+            'contenu' => 'Contenu informatif.',
+            'image_publication' => UploadedFile::fake()->image('photo-sensibilisation.jpg'),
+        ])->assertRedirect(route('admin-publications'));
+
+        $publication = Publication::query()->where('titre', 'Publication avec image')->firstOrFail();
+        $this->assertSame('image', $publication->media_type);
+        $this->assertNotSame('photo-sensibilisation.jpg', basename($publication->media_path));
+        $this->assertStringStartsWith('publications/', $publication->media_path);
+        Storage::disk('public')->assertExists($publication->media_path);
+
+        $publication->publier();
+        $urlMedia = Storage::disk('public')->url($publication->media_path);
+
+        $this->get(route('sensibilisation'))
+            ->assertOk()
+            ->assertSee($urlMedia);
+        $this->get(route('publication.show', $publication->slug))
+            ->assertOk()
+            ->assertSee($urlMedia);
+    }
+
+    public function test_une_video_est_enregistree_et_affichee_avec_des_controles_publics(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('publications.store'), [
+            'titre' => 'Publication avec vidéo',
+            'resume' => 'Résumé de publication',
+            'contenu' => 'Contenu informatif.',
+            'video_publication' => UploadedFile::fake()->create('sensibilisation.webm', 100, 'video/webm'),
+        ])->assertRedirect(route('admin-publications'));
+
+        $publication = Publication::query()->where('titre', 'Publication avec vidéo')->firstOrFail();
+        $this->assertSame('video', $publication->media_type);
+        Storage::disk('public')->assertExists($publication->media_path);
+
+        $publication->publier();
+
+        $this->get(route('publication.show', $publication->slug))
+            ->assertOk()
+            ->assertSee('<video', false)
+            ->assertSee(Storage::disk('public')->url($publication->media_path));
+    }
+
+    public function test_la_modification_conserve_remplace_et_supprime_le_media_uniquement_sur_demande(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('publications.store'), [
+            'titre' => 'Publication à modifier',
+            'resume' => 'Résumé initial',
+            'contenu' => 'Contenu initial',
+            'image_publication' => UploadedFile::fake()->image('premiere-image.jpg'),
+        ])->assertRedirect(route('admin-publications'));
+
+        $publication = Publication::query()->where('titre', 'Publication à modifier')->firstOrFail();
+        $ancienChemin = $publication->media_path;
+
+        $this->get(route('publications.edit', $publication))
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($ancienChemin));
+
+        $this->put(route('publications.update', $publication), [
+            'titre' => 'Publication modifiée',
+            'resume' => 'Résumé modifié',
+            'contenu' => 'Contenu modifié',
+        ])->assertRedirect(route('admin-publications'));
+
+        $this->assertSame($ancienChemin, $publication->fresh()->media_path);
+        Storage::disk('public')->assertExists($ancienChemin);
+
+        $this->put(route('publications.update', $publication), [
+            'titre' => 'Publication modifiée',
+            'resume' => 'Résumé modifié',
+            'contenu' => 'Contenu modifié',
+            'image_publication' => UploadedFile::fake()->image('seconde-image.jpg'),
+        ])->assertRedirect(route('admin-publications'));
+
+        $nouveauChemin = $publication->fresh()->media_path;
+        $this->assertNotSame($ancienChemin, $nouveauChemin);
+        Storage::disk('public')->assertMissing($ancienChemin);
+        Storage::disk('public')->assertExists($nouveauChemin);
+
+        $this->put(route('publications.update', $publication), [
+            'titre' => 'Publication modifiée',
+            'resume' => 'Résumé modifié',
+            'contenu' => 'Contenu modifié',
+            'supprimer_media' => '1',
+        ])->assertRedirect(route('admin-publications'));
+
+        $this->assertNull($publication->fresh()->media_path);
+        $this->assertNull($publication->fresh()->media_type);
+        Storage::disk('public')->assertMissing($nouveauChemin);
+    }
+
+    public function test_les_fichiers_non_autorises_et_le_choix_simultane_image_video_sont_refuses(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->from(route('publications.create'))->post(route('publications.store'), [
+            'titre' => 'Fichier interdit',
+            'resume' => 'Résumé',
+            'contenu' => 'Contenu',
+            'image_publication' => UploadedFile::fake()->create('fichier.txt', 10, 'text/plain'),
+        ])->assertSessionHasErrors('image_publication');
+
+        $this->from(route('publications.create'))->post(route('publications.store'), [
+            'titre' => 'Deux médias',
+            'resume' => 'Résumé',
+            'contenu' => 'Contenu',
+            'image_publication' => UploadedFile::fake()->image('image.jpg'),
+            'video_publication' => UploadedFile::fake()->create('video.webm', 100, 'video/webm'),
+        ])->assertSessionHasErrors(['image_publication', 'video_publication']);
+
+        $this->from(route('publications.create'))->post(route('publications.store'), [
+            'titre' => 'Image trop volumineuse',
+            'resume' => 'Résumé',
+            'contenu' => 'Contenu',
+            'image_publication' => UploadedFile::fake()->image('image-trop-grande.jpg')->size(10241),
+        ])->assertSessionHasErrors('image_publication');
+
+        $this->from(route('publications.create'))->post(route('publications.store'), [
+            'titre' => 'Vidéo trop volumineuse',
+            'resume' => 'Résumé',
+            'contenu' => 'Contenu',
+            'video_publication' => UploadedFile::fake()->create('video-trop-grande.webm', 100, 'video/webm')->size(51201),
+        ])->assertSessionHasErrors('video_publication');
+
+        $this->from(route('publications.create'))->post(route('publications.store'), [
+            'titre' => '',
+            'resume' => '',
+            'contenu' => '',
+        ])->assertSessionHasErrors(['titre', 'resume', 'contenu']);
+
+        $this->assertSame(0, Publication::query()->count());
+        $this->assertSame([], Storage::disk('public')->allFiles('publications'));
+    }
+
+    public function test_une_publication_sans_media_ne_recoit_pas_une_image_de_remplacement_factice(): void
+    {
+        $publication = Publication::factory()->create([
+            'titre' => 'Publication sans média',
+            'statut' => 'publie',
+            'publie_le' => now()->subMinute(),
+        ]);
+
+        $this->get(route('sensibilisation'))
+            ->assertOk()
+            ->assertSee('Aucun média associé à cette publication.')
+            ->assertDontSee('facade-vue-large.jpg');
+
+        $this->get(route('publication.show', $publication->slug))
+            ->assertOk()
+            ->assertSee('Aucun média associé à cette publication.')
+            ->assertDontSee('src="'.asset('assets/images/pharmacie/facade-vue-large.jpg').'"', false);
+    }
+
+    public function test_la_suppression_d_une_publication_ne_supprime_pas_un_media_partage(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $cheminMedia = 'publications/media-partage.jpg';
+        Storage::disk('public')->put($cheminMedia, 'contenu de test');
+
+        $publicationSupprimee = Publication::factory()->create();
+        $publicationSupprimee->forceFill(['media_path' => $cheminMedia, 'media_type' => 'image'])->save();
+        $publicationConservantLeMedia = Publication::factory()->create();
+        $publicationConservantLeMedia->forceFill(['media_path' => $cheminMedia, 'media_type' => 'image'])->save();
+
+        $this->actingAs($admin)->delete(route('publications.destroy', $publicationSupprimee))
+            ->assertRedirect(route('admin-publications'));
+
+        Storage::disk('public')->assertExists($cheminMedia);
+        $this->assertDatabaseHas('publications', ['id' => $publicationConservantLeMedia->id]);
     }
 
     public function test_le_slug_est_unique_et_ne_change_pas_lors_de_la_modification_du_titre(): void

@@ -9,9 +9,8 @@
     'bien-sinformer-avant-une-consultation' => 'assets/images/au%20comptoire.jpg',
     'reconnaitre-et-signaler-un-effet-indesirable' => 'assets/images/sensibilisation-au-comptoire.jpg',
     'rapporter-les-medicaments-perimes-ou-inutilises' => 'assets/images/au%20comptoire%202.jpg',
-    'adopter-les-bons-reflexes-avec-ses-medicaments' => 'assets/images/La%20pharmacienne.jpg',
+    'adopter-les-bons-reflexes-avec-ses-medicaments' => 'assets/images/La%20pharmacienne.png',
   ];
-  $imagePublication = $imagesPublications[$publication->slug] ?? 'assets/images/pharmacie/facade-vue-large.jpg';
 @endphp
 <main id="main-content" data-page="article-prevention">
   <section class="page-hero" style="--page-hero-image: url('/assets/images/pharmacie/facade-vue-large.jpg')">
@@ -38,7 +37,11 @@
           <p>Article d’information générale. Il ne fournit ni diagnostic ni prescription et ne remplace pas un avis professionnel.</p>
         </div>
         <article class="article-body content-copy">
-          <img class="prevention-image" src="{{ asset($imagePublication) }}" alt="{{ $publication->titre }}" loading="lazy">
+          @include('pages.vitrine.partials.publication-media', [
+            'publication' => $publication,
+            'mediaClass' => 'prevention-image',
+            'legacyImage' => $imagesPublications[$publication->slug] ?? null,
+          ])
           @foreach (preg_split('/\R\s*\R/u', trim($publication->contenu)) ?: [] as $paragraphe)
             @if (trim($paragraphe) !== '')
               <p>{{ trim($paragraphe) }}</p>
@@ -52,10 +55,17 @@
           <h2 id="article-related-title">Articles similaires</h2>
           <ul class="article-related-list">
             @foreach ($publicationsSimilaires as $publicationSimilaire)
-              @php($imageSimilaire = $imagesPublications[$publicationSimilaire->slug] ?? 'assets/images/pharmacie/facade-vue-large.jpg')
               <li>
                 <a class="article-related-link" href="{{ route('publication.show', $publicationSimilaire->slug) }}" data-transition>
-                  <img src="{{ asset($imageSimilaire) }}" alt="" loading="lazy">
+                  @if ($publicationSimilaire->media_path && $publicationSimilaire->media_type === 'image')
+                    <img src="{{ Storage::disk('public')->url($publicationSimilaire->media_path) }}" alt="" loading="lazy">
+                  @elseif (isset($imagesPublications[$publicationSimilaire->slug]))
+                    <img src="{{ asset($imagesPublications[$publicationSimilaire->slug]) }}" alt="" loading="lazy">
+                  @elseif ($publicationSimilaire->media_type === 'video')
+                    <span class="badge">Vidéo</span>
+                  @else
+                    <span class="small muted">Sans média</span>
+                  @endif
                   <span>{{ $publicationSimilaire->titre }}</span>
                 </a>
               </li>

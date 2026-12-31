@@ -1,9 +1,11 @@
 <?php
 
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminCatalogueController;
+use App\Http\Controllers\AdminCommandesMielController;
 use App\Http\Controllers\AdminPublicationsController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientsController;
+use App\Http\Controllers\CommandeMielController;
 use App\Http\Controllers\ComptesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandesController;
@@ -77,7 +79,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::delete('/profil', [ProfilController::class, 'destroy'])->middleware('throttle:5,1')->name('profil.destroy');
-    Route::view('/mes-commandes', 'pages.client.mes-commandes')->name('mes-commandes');
+    Route::middleware('role:client')->group(function () {
+        Route::get('/mes-commandes', [CommandeMielController::class, 'index'])->name('mes-commandes');
+        Route::post('/mes-commandes', [CommandeMielController::class, 'store'])->middleware('throttle:10,1')->name('mes-commandes.store');
+    });
     // Demandes (ordonnance / disponibilité d'un produit)
     Route::get('/mes-demandes', [DemandesController::class, 'index'])->name('mes-demandes');
     Route::post('/mes-demandes', [DemandesController::class, 'store'])->middleware('throttle:10,60')->name('mes-demandes.store');
@@ -101,10 +106,10 @@ Route::middleware(['auth', 'role:admin,employe'])->group(function () {
 // ---------- Demandes des clients : accès « répondre aux demandes » ----------
 Route::middleware(['auth', 'permission:demandes.repondre'])->group(function () {
     Route::get('/file-pro', [DemandesProController::class, 'index'])->name('file-pro');
-    Route::get('/file-pro/alertes', [DemandesProController::class, 'alertes'])->middleware('throttle:60,1')->name('demandes.alertes');
     Route::get('/file-pro/{demande}', [DemandesProController::class, 'show'])->whereNumber('demande')->name('demandes.show');
     Route::post('/file-pro/{demande}/prendre', [DemandesProController::class, 'prendre'])->whereNumber('demande')->name('demandes.prendre');
     Route::post('/file-pro/{demande}/liberer', [DemandesProController::class, 'liberer'])->whereNumber('demande')->name('demandes.liberer');
+    Route::post('/file-pro/{demande}/transfert', [DemandesProController::class, 'transferer'])->whereNumber('demande')->name('demandes.transfert');
     Route::post('/file-pro/{demande}/repondre', [DemandesProController::class, 'repondre'])->whereNumber('demande')->name('demandes.repondre');
     Route::get('/file-pro/{demande}/ordonnance', [DemandesProController::class, 'ordonnance'])->whereNumber('demande')->name('demandes.ordonnance');
 
@@ -112,6 +117,9 @@ Route::middleware(['auth', 'permission:demandes.repondre'])->group(function () {
     Route::redirect('/detail-pro', '/file-pro')->name('detail-pro');
     Route::redirect('/notifications-pro', '/file-pro')->name('notifications-pro');
 });
+Route::get('/file-pro/alertes', [DemandesProController::class, 'alertes'])
+    ->middleware(['auth', 'role:admin,employe', 'throttle:60,1'])
+    ->name('demandes.alertes');
 
 // ---------- Gestion : administratrice seulement ----------
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -164,6 +172,8 @@ Route::middleware(['auth', 'permission:publications.gerer'])->group(function () 
 });
 Route::middleware(['auth', 'permission:catalogue.gerer'])->group(function () {
     Route::get('/admin-catalogue', [AdminCatalogueController::class, 'index'])->name('admin-catalogue');
+    Route::get('/admin-commandes-miel', [AdminCommandesMielController::class, 'index'])->name('admin-commandes-miel');
+    Route::put('/admin-commandes-miel/{commande}/statut', [AdminCommandesMielController::class, 'updateStatus'])->whereNumber('commande')->middleware('throttle:30,1')->name('commandes-miel.statut');
     Route::post('/admin-catalogue/produits', [AdminCatalogueController::class, 'store'])->middleware('throttle:30,1')->name('produits.store');
     Route::put('/admin-catalogue/produits/{produit}', [AdminCatalogueController::class, 'update'])->whereNumber('produit')->middleware('throttle:30,1')->name('produits.update');
     Route::put('/admin-catalogue/produits/{produit}/visibilite', [AdminCatalogueController::class, 'visibilite'])->whereNumber('produit')->middleware('throttle:30,1')->name('produits.visibilite');

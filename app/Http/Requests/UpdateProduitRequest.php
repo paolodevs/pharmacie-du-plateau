@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateProduitRequest extends FormRequest
 {
@@ -21,6 +23,32 @@ class UpdateProduitRequest extends FormRequest
             'prix_fcfa' => ['nullable', 'integer', 'between:0,10000000'],
             'position' => ['sometimes', 'required', 'integer', 'between:0,9999'],
             'visible' => ['sometimes', 'boolean'],
+            'formats' => ['sometimes', 'array', 'max:20'],
+            'formats_present' => ['sometimes', 'boolean'],
+            'formats.*.id' => [
+                'nullable',
+                'integer',
+                'distinct',
+                Rule::exists('produit_formats', 'id')->where('produit_id', $this->route('produit')?->id),
+            ],
+            'formats.*.format' => ['required', 'string', 'max:160'],
+            'formats.*.prix_fcfa' => ['nullable', 'integer', 'between:0,10000000'],
+            'formats.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'extensions:jpg,jpeg,png,webp,avif', 'max:10240'],
+            'formats.*.remove_image' => ['sometimes', 'boolean'],
+            'media_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'extensions:jpg,jpeg,png,webp,avif', 'max:10240'],
+            'media_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'extensions:mp4,webm,mov', 'max:51200'],
+            'supprimer_media' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($this->hasFile('media_image') && $this->hasFile('media_video')) {
+                    $validator->errors()->add('media_image', 'Choisissez une image ou une vidéo, mais pas les deux.');
+                }
+            },
         ];
     }
 

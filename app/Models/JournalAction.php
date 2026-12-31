@@ -31,6 +31,7 @@ class JournalAction extends Model
         'compte.acces_modifies' => 'Poste ou accès modifiés',
         'demande.prise' => 'Demande prise en charge',
         'demande.liberee' => 'Demande libérée',
+        'demande.transferee' => 'Demande transférée',
         'demande.traitee' => 'Demande traitée (ordonnance supprimée)',
         'planning.verifiee' => 'Tâche de planning vérifiée',
         'poste.cree' => 'Poste créé',
@@ -46,6 +47,8 @@ class JournalAction extends Model
         'produit.cree' => 'Produit créé',
         'produit.modifie' => 'Produit modifié',
         'produit.supprime' => 'Produit supprimé',
+        'commande_miel.creee' => 'Commande de miel créée',
+        'commande_miel.statut_modifie' => 'État d’une commande de miel modifié',
     ];
 
     public function user(): BelongsTo

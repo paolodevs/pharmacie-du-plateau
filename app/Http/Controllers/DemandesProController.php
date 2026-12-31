@@ -2,9 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TransfererDemandeRequest;
+use App\Models\CommandeMiel;
 use App\Models\Demande;
+use App\Models\DemandeTransfert;
 use App\Models\JournalAction;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Côté personnel (accès « demandes.repondre ») : file des demandes, prise en charge, réponse.
@@ -21,28 +30,63 @@ class DemandesProController extends Controller
         ]);
     }
 
-    public function show(Request $request, Demande $demande)
+    public function show(Request $request, Demande $demande): View
     {
-        $demande->load(['client:id,name', 'prisePar:id,name']);
+        $demande->load(['client:id,name', 'prisePar:id,name', 'transferts']);
+        $user = $request->user();
+        $peutTransferer = $demande->statut === 'en_cours'
+            && ($demande->prise_par_id === $user->id || $user->isAdmin());
+        $destinataires = collect();
+
+        if ($peutTransferer) {
+            $destinataires = User::query()
+                ->where('role', 'employe')
+                ->where('actif', true)
+                ->where('id', '<>', $demande->prise_par_id)
+                ->orderBy('name')
+                ->get(['id', 'name', 'permissions'])
+                ->filter(fn (User $employe): bool => $employe->aPermission('demandes.repondre'));
+        }
 
         return view('pages.professionnel.demande', [
             'demande' => $demande,
-            'estMoi' => $demande->prise_par_id === $request->user()->id,
+            'estMoi' => $demande->prise_par_id === $user->id,
+            'peutTransferer' => $peutTransferer,
+            'destinataires' => $destinataires,
         ]);
     }
 
     /** Données de l'alerte : seulement le type et l'heure, aucune donnée de santé ni identité. */
-    public function alertes()
+    public function alertes(Request $request): JsonResponse
     {
-        $nouvelles = Demande::where('statut', 'nouvelle')->orderByDesc('created_at')->limit(5)->get();
+        $user = $request->user();
+        $peutVoirDemandes = $user->aPermission('demandes.repondre');
+        $peutVoirCommandes = $user->aPermission('catalogue.gerer');
+
+        abort_unless($peutVoirDemandes || $peutVoirCommandes, 403);
+
+        $nouvelles = $peutVoirDemandes
+            ? Demande::where('statut', 'nouvelle')->orderByDesc('created_at')->limit(5)->get()
+            : collect();
+        $commandes = $peutVoirCommandes
+            ? CommandeMiel::where('statut', 'en_attente')->orderByDesc('created_at')->limit(5)->get()
+            : collect();
 
         return response()->json([
-            'total' => Demande::where('statut', 'nouvelle')->count(),
+            'total' => $peutVoirDemandes ? Demande::where('statut', 'nouvelle')->count() : 0,
             'demandes' => $nouvelles->map(fn (Demande $d) => [
                 'id' => $d->id,
                 'type' => $d->libelleType(),
                 'quand' => $d->created_at->format('H:i'),
                 'url' => route('demandes.show', $d),
+            ])->values(),
+            'total_commandes' => $peutVoirCommandes
+                ? CommandeMiel::where('statut', 'en_attente')->count()
+                : 0,
+            'commandes' => $commandes->map(fn (CommandeMiel $commande) => [
+                'id' => $commande->id,
+                'quand' => $commande->created_at->format('H:i'),
+                'url' => route('admin-commandes-miel'),
             ])->values(),
         ])->header('Cache-Control', 'no-store, private');
     }
@@ -72,6 +116,63 @@ class DemandesProController extends Controller
         JournalAction::enregistrer('demande.liberee', $demande);
 
         return redirect()->route('file-pro')->with('status', 'La demande est de nouveau disponible pour l’équipe.');
+    }
+
+    public function transferer(TransfererDemandeRequest $request, Demande $demande): RedirectResponse
+    {
+        $donnees = $request->validated();
+        $acteur = $request->user();
+
+        DB::transaction(function () use ($donnees, $acteur, $demande): void {
+            $demande = Demande::query()->lockForUpdate()->findOrFail($demande->id);
+
+            if ($demande->statut !== 'en_cours'
+                || ($demande->prise_par_id !== $acteur->id && ! $acteur->isAdmin())) {
+                throw ValidationException::withMessages([
+                    'demande' => 'Seule la personne responsable ou l’administratrice peut transférer cette demande en cours.',
+                ]);
+            }
+
+            $nouveauResponsable = User::query()
+                ->whereKey($donnees['nouveau_responsable_id'])
+                ->where('role', 'employe')
+                ->where('actif', true)
+                ->lockForUpdate()
+                ->first();
+
+            if ($nouveauResponsable === null || ! $nouveauResponsable->aPermission('demandes.repondre')) {
+                throw ValidationException::withMessages([
+                    'nouveau_responsable_id' => 'Choisissez un employé actif autorisé à répondre aux demandes.',
+                ]);
+            }
+
+            if ($nouveauResponsable->id === $demande->prise_par_id) {
+                throw ValidationException::withMessages([
+                    'nouveau_responsable_id' => 'Choisissez un autre membre du personnel.',
+                ]);
+            }
+
+            $ancienResponsable = $demande->prisePar()->first();
+            $demande->forceFill(['prise_par_id' => $nouveauResponsable->id])->save();
+
+            DemandeTransfert::create([
+                'demande_id' => $demande->id,
+                'ancien_responsable_user_id' => $ancienResponsable?->id,
+                'ancien_responsable_nom' => $ancienResponsable?->name ?? 'Compte supprimé',
+                'nouveau_responsable_user_id' => $nouveauResponsable->id,
+                'nouveau_responsable_nom' => $nouveauResponsable->name,
+                'acteur_user_id' => $acteur->id,
+                'acteur_nom' => $acteur->name,
+                'motif' => $donnees['motif'] ?? null,
+            ]);
+
+            JournalAction::enregistrer('demande.transferee', $demande, [
+                'ancien_responsable' => $ancienResponsable?->name,
+                'nouveau_responsable' => $nouveauResponsable->name,
+            ]);
+        });
+
+        return redirect()->route('file-pro')->with('status', 'La demande a été transférée à un membre de l’équipe.');
     }
 
     public function repondre(Request $request, Demande $demande)

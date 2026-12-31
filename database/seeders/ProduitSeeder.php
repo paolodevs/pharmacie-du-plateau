@@ -39,6 +39,13 @@ class ProduitSeeder extends Seeder
 
             $produit = new Produit($donnees);
             $produit->forceFill(['categorie' => $categorie])->save();
+
+            if ($categorie === 'miel' && ($produit->format !== null || $produit->prix_fcfa !== null)) {
+                $produit->formats()->create([
+                    'format' => $produit->format,
+                    'prix_fcfa' => $produit->prix_fcfa,
+                ]);
+            }
         }
     }
 }

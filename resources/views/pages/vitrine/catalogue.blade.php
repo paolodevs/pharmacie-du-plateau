@@ -9,7 +9,7 @@
   $consommables = $produits->where('position', '>', 6);
 @endphp
 <main id="main-content" data-page="catalogue">
-  <section class="page-hero" style="--page-hero-image: url('/assets/images/catalogue/cosmetiques-vitrine.jpg')">
+  <section class="page-hero">
     <div class="container">
       <span class="eyebrow reveal">Rubriques</span>
       <h1 class="display-title page-title" data-split-title>Catalogue informatif</h1>
@@ -55,12 +55,12 @@
                   @if ($produit->prix_fcfa !== null)
                     <span class="small muted"> — prix indicatif, à confirmer en pharmacie</span>
                   @endif
+                  @include('pages.vitrine.partials.produit-media', ['produit' => $produit])
                 </li>
               @endforeach
             </ul>
           @endif
           <p>Cette liste n’est pas complète.</p>
-          <img src="{{ asset('assets/images/catalogue/cosmetiques-vitrine.jpg') }}" alt="Vitrine de la pharmacie remplie de produits" loading="lazy" style="width:100%;height:auto;border-radius:14px;margin-bottom:14px">
         </article>
         <article class="surface-card reveal">
           <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/><path d="M5 19c2-4 6-7 11-10"/></svg></span>
@@ -84,12 +84,12 @@
                   @if ($produit->prix_fcfa !== null)
                     <span class="small muted"> — prix indicatif, à confirmer en pharmacie</span>
                   @endif
+                  @include('pages.vitrine.partials.produit-media', ['produit' => $produit])
                 </li>
               @endforeach
             </ul>
           @endif
           <p>Cette liste n’est pas complète. La disponibilité d’un produit peut varier : contactez l’équipe ou passez à la pharmacie pour obtenir un renseignement.</p>
-          <img src="{{ asset('assets/images/catalogue/consommables-medicaux.jpg') }}" alt="Consommables médicaux" loading="lazy" style="width:100%;height:auto;border-radius:14px;margin-bottom:14px">
         </article>
       </div>
       <div class="content-copy reveal" style="margin-top:24px">

@@ -192,7 +192,7 @@ class User extends Authenticatable
             // Ses demandes et ses ordonnances sont supprimées avec le compte (données de santé : on ne les garde pas).
             Demande::supprimerPourClient($this);
 
-            ComptesArchive::create([
+            $archive = ComptesArchive::create([
                 'user_id' => $this->id,
                 'nom' => $this->name,
                 'email' => $this->email,
@@ -200,6 +200,15 @@ class User extends Authenticatable
                 'inscrit_le' => $this->created_at,
                 'supprime_le' => now(),
                 'conserver_jusqu_au' => now()->addYears(max(1, (int) config('pharmacie.conservation_annees', 5))),
+            ]);
+
+            CommandeMiel::where('user_id', $this->id)->update([
+                'user_id' => null,
+                'compte_archive_id' => $archive->id,
+            ]);
+            CommandeMielHistorique::where('acteur_user_id', $this->id)->update([
+                'acteur_user_id' => null,
+                'acteur_archive_id' => $archive->id,
             ]);
 
             if (config('session.driver') === 'database') {

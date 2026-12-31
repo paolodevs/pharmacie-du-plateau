@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StorePublicationRequest extends FormRequest
 {
@@ -17,7 +18,21 @@ class StorePublicationRequest extends FormRequest
             'titre' => ['required', 'string', 'max:160'],
             'resume' => ['required', 'string', 'max:500'],
             'contenu' => ['required', 'string', 'max:20000'],
+            'image_publication' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp,avif', 'max:10240'],
+            'video_publication' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/ogg', 'max:51200'],
+            'supprimer_media' => ['sometimes', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($this->hasFile('image_publication') && $this->hasFile('video_publication')) {
+                $message = 'Choisissez une image ou une vidéo, mais pas les deux.';
+                $validator->errors()->add('image_publication', $message);
+                $validator->errors()->add('video_publication', $message);
+            }
+        });
     }
 
     public function messages(): array
@@ -29,6 +44,13 @@ class StorePublicationRequest extends FormRequest
             'resume.max' => 'Le résumé ne peut pas dépasser 500 caractères.',
             'contenu.required' => 'Le contenu est obligatoire.',
             'contenu.max' => 'Le contenu ne peut pas dépasser 20 000 caractères.',
+            'image_publication.image' => 'Le fichier image sélectionné est invalide.',
+            'image_publication.mimes' => 'L’image doit être au format JPEG, PNG, WebP ou AVIF.',
+            'image_publication.max' => 'L’image ne peut pas dépasser 10 Mo.',
+            'video_publication.file' => 'Le fichier vidéo sélectionné est invalide.',
+            'video_publication.mimetypes' => 'La vidéo doit être au format MP4, WebM ou Ogg.',
+            'video_publication.max' => 'La vidéo ne peut pas dépasser 50 Mo.',
+            'supprimer_media.boolean' => 'La demande de suppression du média est invalide.',
         ];
     }
 }

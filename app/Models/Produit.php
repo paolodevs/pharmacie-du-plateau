@@ -6,6 +6,7 @@ use Database\Factories\ProduitFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Produit extends Model
 {
@@ -26,5 +27,10 @@ class Produit extends Model
     public function scopeVisibles(Builder $query): Builder
     {
         return $query->where('visible', true);
+    }
+
+    public function formats(): HasMany
+    {
+        return $this->hasMany(ProduitFormat::class)->orderBy('id');
     }
 }

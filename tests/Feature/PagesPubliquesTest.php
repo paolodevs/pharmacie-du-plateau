@@ -35,15 +35,16 @@ class PagesPubliquesTest extends TestCase
         }
     }
 
-    public function test_mes_commandes_annonce_honnetement_l_indisponibilite_du_service(): void
+    public function test_mes_commandes_precise_que_le_service_concerne_le_miel(): void
     {
         $client = User::factory()->create();
 
         $this->actingAs($client)
             ->get(route('mes-commandes'))
             ->assertOk()
-            ->assertSee('Les commandes en ligne ne sont pas disponibles.')
-            ->assertSee(route('mes-demandes'), false)
+            ->assertSee('Les commandes de cette page concernent uniquement le miel.')
+            ->assertSee('Commandes transmises')
+            ->assertSee(route('miel'), false)
             ->assertDontSee('Disponible au retrait');
     }
 

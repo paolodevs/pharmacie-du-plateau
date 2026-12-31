@@ -1,7 +1,6 @@
-{{-- Alerte rouge : avertit les employés connectés (accès « répondre aux demandes ») qu'une demande attend.
-     Ne montre que le type et l'heure, jamais de donnée de santé. Inclure une fois, juste avant </body>, dans les layouts. --}}
+{{-- Alerte de file : avertit le personnel habilité des demandes ou commandes en attente. --}}
 @auth
-@if (auth()->user()->estPersonnel() && auth()->user()->aPermission('demandes.repondre'))
+@if (auth()->user()->estPersonnel() && (auth()->user()->aPermission('demandes.repondre') || auth()->user()->aPermission('catalogue.gerer')))
 <style>
   .alerte-demandes{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
   .alerte-demandes[hidden]{display:none}
@@ -14,9 +13,12 @@
   .alerte-demandes__persistante{position:fixed;right:18px;bottom:18px;z-index:1999;display:inline-flex;align-items:center;gap:9px;padding:14px 18px;border:2px solid #fff;border-radius:999px;background:#c62828;color:#fff;font:inherit;font-weight:800;text-decoration:none;box-shadow:0 8px 26px rgba(100,0,0,.42);animation:alerte-demandes-clignote .85s ease-in-out infinite}
   .alerte-demandes__persistante[hidden]{display:none}
   .alerte-demandes__persistante:focus-visible{outline:3px solid #ffbf47;outline-offset:3px}
+  .alerte-commandes{position:fixed;right:18px;bottom:76px;z-index:1999;display:inline-flex;align-items:center;gap:9px;padding:14px 18px;border:2px solid #fff;border-radius:999px;background:#8b5e00;color:#fff;font:inherit;font-weight:800;text-decoration:none;box-shadow:0 8px 26px rgba(80,50,0,.4)}
+  .alerte-commandes[hidden]{display:none}
+  .alerte-commandes:focus-visible{outline:3px solid #ffbf47;outline-offset:3px}
   @keyframes alerte-demandes-clignote{50%{background:#8e0000;box-shadow:0 0 0 7px rgba(198,40,40,.25),0 8px 26px rgba(100,0,0,.42)}}
   @media(prefers-reduced-motion:reduce){.alerte-demandes__boite--nouvelle{animation:none}}
-  @media(max-width:600px){.alerte-demandes__persistante{right:12px;bottom:12px;max-width:calc(100vw - 24px);font-size:.9rem}}
+  @media(max-width:600px){.alerte-demandes__persistante{right:12px;bottom:12px;max-width:calc(100vw - 24px);font-size:.9rem}.alerte-commandes{right:12px;bottom:68px;max-width:calc(100vw - 24px);font-size:.9rem}}
   @media(prefers-reduced-motion:reduce){.alerte-demandes__persistante{animation:none}}
 </style>
 <div class="alerte-demandes" data-alerte-demandes data-url="{{ route('demandes.alertes') }}" data-liste="{{ route('file-pro') }}" role="alertdialog" aria-modal="true" aria-labelledby="alerte-demandes-titre" hidden>
@@ -30,6 +32,7 @@
   </div>
 </div>
 <a class="alerte-demandes__persistante" data-alerte-persistante href="{{ route('file-pro') }}" aria-live="assertive" hidden></a>
+<a class="alerte-commandes" data-alerte-commandes href="{{ route('admin-commandes-miel') }}" aria-live="polite" hidden></a>
 <script>
 (function () {
   var boite = document.querySelector('[data-alerte-demandes]');
@@ -39,6 +42,7 @@
   var cle = 'alerteDemandesVuesV3';
   var cleAlarme = 'alerteDemandesAlarmeV1';
   var boutonPersistant = document.querySelector('[data-alerte-persistante]');
+  var boutonCommandes = document.querySelector('[data-alerte-commandes]');
   var vues = [];
   var etatAlarme = { demandes: [], sonActif: false, fenetreOuverte: false };
   try {
@@ -109,8 +113,16 @@
       .then(function (json) {
         if (!json) { return; }
         ajouterNouvelles(json.demandes || []);
+        actualiserCommandes(json);
       })
       .catch(function () {});
+  }
+
+  function actualiserCommandes(json) {
+    if (!boutonCommandes) return;
+    var nombre = Number(json.total_commandes || 0);
+    boutonCommandes.hidden = nombre === 0;
+    boutonCommandes.textContent = nombre === 1 ? '1 commande de miel en attente' : nombre + ' commandes de miel en attente';
   }
 
   function jouerSequence() {

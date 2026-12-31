@@ -9,7 +9,7 @@
     'bien-sinformer-avant-une-consultation' => 'assets/images/au%20comptoire.jpg',
     'reconnaitre-et-signaler-un-effet-indesirable' => 'assets/images/sensibilisation-au-comptoire.jpg',
     'rapporter-les-medicaments-perimes-ou-inutilises' => 'assets/images/au%20comptoire%202.jpg',
-    'adopter-les-bons-reflexes-avec-ses-medicaments' => 'assets/images/La%20pharmacienne.jpg',
+    'adopter-les-bons-reflexes-avec-ses-medicaments' => 'assets/images/La%20pharmacienne.png',
   ];
 @endphp
 <main id="main-content" data-page="sensibilisation">
@@ -46,12 +46,16 @@
 
       <div class="card-grid two">
         @forelse ($publications as $publication)
-          <a class="surface-card reveal" href="{{ route('publication.show', $publication->slug) }}" data-transition data-tilt data-cursor-label>
-            <img class="card-image" src="{{ asset($imagesPublications[$publication->slug] ?? 'assets/images/pharmacie/facade-vue-large.jpg') }}" alt="{{ $publication->titre }}" loading="lazy">
-            <h3>{{ $publication->titre }}</h3>
+          <article class="surface-card reveal" data-tilt>
+            @include('pages.vitrine.partials.publication-media', [
+              'publication' => $publication,
+              'mediaClass' => 'card-image',
+              'legacyImage' => $imagesPublications[$publication->slug] ?? null,
+            ])
+            <h3><a href="{{ route('publication.show', $publication->slug) }}" data-transition data-cursor-label>{{ $publication->titre }}</a></h3>
             <p>{{ $publication->resume }}</p>
-            <span class="card-footer"><span>Lire l’article</span></span>
-          </a>
+            <a class="card-footer" href="{{ route('publication.show', $publication->slug) }}" data-transition><span>Lire l’article</span></a>
+          </article>
         @empty
           <p>Aucun article de sensibilisation n’est publié pour le moment.</p>
         @endforelse

@@ -299,101 +299,176 @@
     if (remove) remove.addEventListener("click", clearPreview);
   }
 
-  /* Formats structurés de miel : interface frontend compatible avec le champ format/prix existant. */
+  function setupProductMedia() {
+    document.querySelectorAll("[data-product-media]").forEach(function (fieldset) {
+      var preview = fieldset.querySelector("[data-product-media-preview]");
+      var label = fieldset.querySelector("[data-product-media-label]");
+      var image = fieldset.querySelector("[data-product-media-image]");
+      var video = fieldset.querySelector("[data-product-media-video]");
+      var imageUrl = null;
+      var videoUrl = null;
+
+      function clearPreview() {
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        if (videoUrl) URL.revokeObjectURL(videoUrl);
+        imageUrl = null;
+        videoUrl = null;
+        image.hidden = true;
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        image.removeAttribute("src");
+        preview.hidden = true;
+        fieldset.querySelectorAll("[data-product-media-input]").forEach(function (input) { input.value = ""; });
+      }
+
+      fieldset.querySelectorAll("[data-product-media-input]").forEach(function (input) {
+        input.addEventListener("change", function () {
+          var file = input.files && input.files[0];
+          if (!file) return;
+
+          if (imageUrl) URL.revokeObjectURL(imageUrl);
+          if (videoUrl) URL.revokeObjectURL(videoUrl);
+          imageUrl = null;
+          videoUrl = null;
+          image.hidden = true;
+          video.hidden = true;
+          video.pause();
+          video.removeAttribute("src");
+          video.load();
+          image.removeAttribute("src");
+
+          var removeSavedMedia = fieldset.querySelector('[name="supprimer_media"]');
+          if (removeSavedMedia) removeSavedMedia.checked = false;
+
+          if (input.dataset.productMediaInput === "image") {
+            fieldset.querySelector('[data-product-media-input="video"]').value = "";
+            imageUrl = URL.createObjectURL(file);
+            image.src = imageUrl;
+            image.hidden = false;
+            label.textContent = "Image sélectionnée · " + file.name;
+          } else {
+            fieldset.querySelector('[data-product-media-input="image"]').value = "";
+            videoUrl = URL.createObjectURL(file);
+            video.src = videoUrl;
+            video.hidden = false;
+            label.textContent = "Vidéo sélectionnée · " + file.name;
+          }
+          preview.hidden = false;
+        });
+      });
+
+      var clearButton = fieldset.querySelector("[data-product-media-clear]");
+      if (clearButton) clearButton.addEventListener("click", clearPreview);
+    });
+  }
+
+  /* Les formats et leurs médias sont envoyés avec le formulaire, puis conservés sur le serveur. */
   function setupHoneyFormats() {
     var rowIndex = 0;
 
-    function createFormatRow(container, label, price) {
-      var row = document.createElement("div");
-      row.className = "admin-honey-format-row";
-      var formatId = "honey-format-" + (++rowIndex);
-      var priceId = "honey-price-" + rowIndex;
-      var imageId = "honey-image-" + rowIndex;
-      row.innerHTML = '<div class="field"><label for="' + formatId + '">Format du pot</label><input id="' + formatId + '" type="text" maxlength="160" data-honey-format value=""></div>'
-        + '<div class="field"><label for="' + priceId + '">Prix indicatif (FCFA)</label><input id="' + priceId + '" type="number" min="0" max="10000000" step="1" data-honey-price value=""></div>'
-        + '<div class="admin-honey-format-image"><label class="admin-media-choice" for="' + imageId + '"><span>Image de ce format</span><input id="' + imageId + '" type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-honey-image-input></label><span class="small muted">Aperçu local · non enregistré par le serveur actuel</span><div class="admin-media-preview" data-honey-image-preview hidden><div class="admin-media-preview-head"><strong data-honey-image-label>Image sélectionnée</strong><button class="button button-small button-secondary" type="button" data-honey-image-remove>Retirer</button></div><img data-honey-image alt="Aperçu de l’image associée au format" hidden></div></div>'
-        + '<button class="button button-small button-secondary" type="button" data-honey-remove aria-label="Supprimer ce format">Supprimer</button>';
-      row.querySelector("[data-honey-format]").value = label || "";
-      row.querySelector("[data-honey-price]").value = price || "";
-      row.querySelector("[data-honey-remove]").addEventListener("click", function () {
-        if (container.querySelectorAll("[data-honey-format-row]").length <= 1) {
-          row.querySelector("[data-honey-format]").value = "";
-          row.querySelector("[data-honey-price]").value = "";
-          if (row.__clearHoneyImage) row.__clearHoneyImage();
-        } else {
-          if (row.__clearHoneyImage) row.__clearHoneyImage();
-          row.remove();
-        }
-        syncLegacyFields();
-      });
-      row.setAttribute("data-honey-format-row", "");
-      container.appendChild(row);
-
+    function bindFormatRow(container, row) {
+      var formatInput = row.querySelector("[data-honey-format]");
+      var priceInput = row.querySelector("[data-honey-price]");
       var imageInput = row.querySelector("[data-honey-image-input]");
       var imagePreview = row.querySelector("[data-honey-image-preview]");
       var imageElement = row.querySelector("[data-honey-image]");
       var imageLabel = row.querySelector("[data-honey-image-label]");
+      var removeImage = row.querySelector('[name$="[remove_image]"]');
       var imageUrl = null;
 
-      row.__clearHoneyImage = function () {
+      function clearImagePreview() {
         if (imageUrl) URL.revokeObjectURL(imageUrl);
         imageUrl = null;
         imageInput.value = "";
         imageElement.removeAttribute("src");
         imageElement.hidden = true;
         imagePreview.hidden = true;
-      };
+      }
+
+      function syncLegacyFields() {
+        var form = container.closest("form");
+        var firstFormat = container.querySelector("[data-honey-format]");
+        var firstPrice = container.querySelector("[data-honey-price]");
+        var legacyFormat = form && form.querySelector("[data-honey-legacy-format]");
+        var legacyPrice = form && form.querySelector("[data-honey-legacy-price]");
+        if (legacyFormat) legacyFormat.value = firstFormat ? firstFormat.value : "";
+        if (legacyPrice) legacyPrice.value = firstPrice ? firstPrice.value : "";
+      }
+
+      row.querySelector("[data-honey-remove]").addEventListener("click", function () {
+        clearImagePreview();
+        row.remove();
+        syncLegacyFields();
+      });
 
       imageInput.addEventListener("change", function () {
         var file = imageInput.files && imageInput.files[0];
         if (!file) return;
-        if (!file.type || file.type.indexOf("image/") !== 0) {
-          row.__clearHoneyImage();
-          return;
-        }
         if (imageUrl) URL.revokeObjectURL(imageUrl);
         imageUrl = URL.createObjectURL(file);
         imageElement.src = imageUrl;
         imageElement.hidden = false;
         imageLabel.textContent = "Image sélectionnée · " + file.name;
         imagePreview.hidden = false;
+        if (removeImage) removeImage.checked = false;
       });
-      row.querySelector("[data-honey-image-remove]").addEventListener("click", row.__clearHoneyImage);
 
-      function syncLegacyFields() {
-        var form = container.closest("form");
-        var firstFormat = container.querySelector("[data-honey-format]");
-        var firstPrice = container.querySelector("[data-honey-price]");
-        var legacyFormat = form && form.querySelector('[name="format"]');
-        var legacyPrice = form && form.querySelector('[name="prix_fcfa"]');
-        if (legacyFormat) legacyFormat.value = firstFormat ? firstFormat.value : "";
-        if (legacyPrice) legacyPrice.value = firstPrice ? firstPrice.value : "";
-      }
+      row.querySelector("[data-honey-image-remove]").addEventListener("click", clearImagePreview);
+      formatInput.addEventListener("input", syncLegacyFields);
+      priceInput.addEventListener("input", syncLegacyFields);
+      syncLegacyFields();
+    }
 
-      row.querySelectorAll("input").forEach(function (input) { input.addEventListener("input", syncLegacyFields); });
+    function createFormatRow(container, index) {
+      var row = document.createElement("div");
+      row.className = "admin-honey-format-row";
+      var formatId = "honey-format-" + (++rowIndex);
+      var priceId = "honey-price-" + rowIndex;
+      var imageId = "honey-image-" + rowIndex;
+      row.innerHTML = '<div class="form-group"><label for="' + formatId + '">Format du pot</label><input id="' + formatId + '" name="formats[' + index + '][format]" type="text" maxlength="160" required data-honey-format value=""></div>'
+        + '<div class="form-group"><label for="' + priceId + '">Prix indicatif (FCFA)</label><input id="' + priceId + '" name="formats[' + index + '][prix_fcfa]" type="number" min="0" max="10000000" step="1" data-honey-price value=""></div>'
+        + '<div class="admin-honey-format-image"><label class="admin-media-choice" for="' + imageId + '"><span>Image de ce format (facultative)</span><input id="' + imageId + '" name="formats[' + index + '][image]" type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-honey-image-input></label><div class="admin-media-preview" data-honey-image-preview hidden><div class="admin-media-preview-head"><strong data-honey-image-label>Image sélectionnée</strong><button class="button button-small button-secondary" type="button" data-honey-image-remove>Retirer</button></div><img data-honey-image alt="Aperçu de l’image du format" hidden></div><label class="admin-checkbox admin-honey-remove-image"><input type="checkbox" name="formats[' + index + '][remove_image]" value="1"> Supprimer l’image enregistrée</label></div>'
+        + '<button class="button button-small button-secondary" type="button" data-honey-remove aria-label="Supprimer ce format">Supprimer ce format</button>';
+      row.setAttribute("data-honey-format-row", "");
+      container.appendChild(row);
+      bindFormatRow(container, row);
       return row;
     }
 
     document.querySelectorAll("[data-honey-formats]").forEach(function (container) {
       var form = container.closest("form");
       var category = form && form.querySelector('[name="categorie"]');
-      var existingFormat = form && form.querySelector('[name="format"]');
-      var existingPrice = form && form.querySelector('[name="prix_fcfa"]');
-
-      createFormatRow(container, existingFormat ? existingFormat.value : "", existingPrice ? existingPrice.value : "");
+      var nextIndex = Number(container.dataset.nextIndex || 0);
 
       var addButton = container.parentElement.querySelector("[data-honey-add]");
       if (addButton) {
-        addButton.addEventListener("click", function () { createFormatRow(container, "", ""); });
+        addButton.addEventListener("click", function () {
+          createFormatRow(container, nextIndex++);
+          container.dataset.nextIndex = String(nextIndex);
+        });
       }
+
+      container.querySelectorAll("[data-honey-format-row]").forEach(function (row) { bindFormatRow(container, row); });
 
       function updateVisibility() {
         var isHoney = category ? category.value === "miel" : !!(form && form.querySelector('[name="format"]'));
         var wrapper = container.closest("[data-honey-builder]");
         if (wrapper) wrapper.hidden = !isHoney;
+        var catalogueFields = form && form.querySelector("[data-product-catalogue-fields]");
+        if (catalogueFields) {
+          catalogueFields.hidden = isHoney;
+          catalogueFields.querySelectorAll("input").forEach(function (input) { input.disabled = isHoney; });
+        }
+        var legacyFormat = form && form.querySelector("[data-honey-legacy-format]");
+        var legacyPrice = form && form.querySelector("[data-honey-legacy-price]");
+        if (legacyFormat) legacyFormat.disabled = !isHoney;
+        if (legacyPrice) legacyPrice.disabled = !isHoney;
+        if (isHoney && container.querySelectorAll("[data-honey-format-row]").length === 0) {
+          createFormatRow(container, nextIndex++);
+          container.dataset.nextIndex = String(nextIndex);
+        }
         if (!isHoney && form) {
-          var legacyFormat = form.querySelector('[name="format"]');
-          var legacyPrice = form.querySelector('[name="prix_fcfa"]');
           if (legacyFormat) legacyFormat.value = "";
           if (legacyPrice) legacyPrice.value = "";
         }
@@ -440,6 +515,6 @@
     });
   }
 
-  function init() { setupShell(); setupState(); setupTableFilters(); setupDuty(); setupHourValidation(); setupAnnualDutyPreview(); setupPublicationMedia(); setupCatalogueFamilies(); setupHoneyFormats(); }
+  function init() { setupShell(); setupState(); setupTableFilters(); setupDuty(); setupHourValidation(); setupAnnualDutyPreview(); setupPublicationMedia(); setupProductMedia(); setupCatalogueFamilies(); setupHoneyFormats(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -41,7 +41,22 @@
     </div>
     <fieldset class="admin-media-fieldset" data-media-fieldset>
       <legend>Média de la publication</legend>
-      <p class="small muted">Choisissez une image ou une vidéo depuis votre appareil. Choisir un autre fichier remplace le précédent ; l’aperçu reste local et le fichier ne sera pas enregistré avant une intégration backend.</p>
+      <p class="small muted">Ajoutez une image ou une vidéo (facultatif). Un nouveau fichier remplacera le média enregistré après validation du formulaire.</p>
+
+      @if ($publication->exists && $publication->media_path)
+        <div class="admin-media-preview">
+          <strong>Média actuellement enregistré</strong>
+          @if ($publication->media_type === 'image')
+            <img src="{{ Storage::disk('public')->url($publication->media_path) }}" alt="Média actuel de la publication">
+          @elseif ($publication->media_type === 'video')
+            <video src="{{ Storage::disk('public')->url($publication->media_path) }}" controls preload="metadata"></video>
+          @endif
+          <label class="admin-media-choice">
+            <span>Supprimer le média actuellement enregistré</span>
+            <input type="checkbox" name="supprimer_media" value="1" @checked(old('supprimer_media'))>
+          </label>
+        </div>
+      @endif
 
       <div class="admin-media-options">
         <label class="admin-media-choice">
@@ -57,7 +72,7 @@
       <div class="admin-media-preview" data-media-preview hidden>
         <div class="admin-media-preview-head">
           <strong data-media-type role="status" aria-live="polite">Type de média</strong>
-          <button class="button button-small button-secondary" type="button" data-media-remove>Supprimer le média</button>
+          <button class="button button-small button-secondary" type="button" data-media-remove>Retirer le fichier sélectionné</button>
         </div>
         <img data-media-image alt="Aperçu de l’image sélectionnée" hidden>
         <video data-media-video controls hidden></video>

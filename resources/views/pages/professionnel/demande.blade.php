@@ -34,6 +34,24 @@
         @endif
       </div>
 
+      @if ($demande->transferts->isNotEmpty())
+        <section class="form-panel" style="margin-top:18px">
+          <h2 style="font-size:1.4rem">Historique des transferts</h2>
+          <ol>
+            @foreach ($demande->transferts as $transfert)
+              <li>
+                {{ $transfert->ancien_responsable_nom }} → {{ $transfert->nouveau_responsable_nom }}
+                · transférée par {{ $transfert->acteur_nom }}
+                · {{ $transfert->created_at->format('d/m/Y H:i') }}
+                @if ($transfert->motif)
+                  <p style="white-space:pre-line">{{ $transfert->motif }}</p>
+                @endif
+              </li>
+            @endforeach
+          </ol>
+        </section>
+      @endif
+
       @if ($demande->statut === 'nouvelle')
         <form method="POST" action="{{ route('demandes.prendre', $demande) }}" style="margin-top:18px">
           @csrf
@@ -58,6 +76,26 @@
           <form method="POST" action="{{ route('demandes.liberer', $demande) }}" style="margin-top:12px">
             @csrf
             <button class="button button-small button-secondary" type="submit">Libérer la demande</button>
+          </form>
+        @endif
+        @if ($peutTransferer && $destinataires->isNotEmpty())
+          <form class="form-panel" method="POST" action="{{ route('demandes.transfert', $demande) }}" style="margin-top:18px">
+            @csrf
+            <h2 style="font-size:1.4rem">Transférer la demande</h2>
+            <div class="field">
+              <label for="nouveau-responsable">Employé actif autorisé</label>
+              <select id="nouveau-responsable" name="nouveau_responsable_id" required>
+                <option value="">Choisir un collègue</option>
+                @foreach ($destinataires as $destinataire)
+                  <option value="{{ $destinataire->id }}" @selected((string) old('nouveau_responsable_id') === (string) $destinataire->id)>{{ $destinataire->name }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="field">
+              <label for="motif-transfert">Motif (facultatif)</label>
+              <textarea id="motif-transfert" name="motif" rows="3" maxlength="500">{{ old('motif') }}</textarea>
+            </div>
+            <button class="button button-secondary" type="submit">Transférer à l’équipe</button>
           </form>
         @endif
       @else

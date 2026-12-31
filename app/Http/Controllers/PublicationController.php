@@ -29,7 +29,7 @@ class PublicationController extends Controller
             ->where('id', '!=', $publication->getKey())
             ->orderByDesc('publie_le')
             ->limit(3)
-            ->get(['id', 'titre', 'slug']);
+            ->get(['id', 'titre', 'slug', 'media_path', 'media_type']);
 
         return view('pages.vitrine.publication', compact('publication', 'publicationsSimilaires'));
     }

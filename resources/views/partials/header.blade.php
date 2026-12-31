@@ -29,9 +29,13 @@
         @if (auth()->user()->aPermission('demandes.repondre'))
           <a href="{{ route('file-pro') }}" data-transition>Demandes professionnelles</a>
         @endif
+        @if (auth()->user()->aPermission('catalogue.gerer'))
+          <a href="{{ route('admin-commandes-miel') }}" data-transition>Commandes de miel</a>
+        @endif
       @else
         <span class="account-nav-heading">Espace client</span>
         <a href="{{ route('espace-client') }}" data-transition>Mon espace</a>
+        <a href="{{ route('mes-commandes') }}" data-transition>Mes commandes</a>
         <a href="{{ route('profil') }}" data-transition>Mon profil</a>
       @endif
   @if (auth()->user()->accueilGestion())

@@ -21,6 +21,7 @@ class ProduitController extends Controller
     public function miel(): View
     {
         $produits = Produit::visibles()
+            ->with('formats')
             ->where('categorie', 'miel')
             ->orderBy('position')
             ->orderBy('nom')
